@@ -572,4 +572,398 @@
         writeStore("gofro_sel_v2", JSON.stringify({
             orig: {
                 L1: document.getElementById("orig_L1").value,
-                F1: document.getElementById("orig_
+                F1: document.getElementById("orig_F1").value,
+                L2: document.getElementById("orig_L2").value,
+                F2: document.getElementById("orig_F2").value,
+                L3: document.getElementById("orig_L3").value
+            },
+            repl: {
+                L1: document.getElementById("repl_L1").value,
+                F1: document.getElementById("repl_F1").value,
+                L2: document.getElementById("repl_L2").value,
+                F2: document.getElementById("repl_F2").value,
+                L3: document.getElementById("repl_L3").value
+            }
+        }));
+    }
+
+    function calcSide(prefix) {
+        const L1 = getPaper(document.getElementById(prefix + "_L1").value);
+        const F1 = getPaper(document.getElementById(prefix + "_F1").value);
+        const L2 = getPaper(document.getElementById(prefix + "_L2").value);
+        const f2n = document.getElementById(prefix + "_F2").value;
+        const l3n = document.getElementById(prefix + "_L3").value;
+        const F2 = getPaper(f2n);
+        const L3 = getPaper(l3n);
+
+        const is5 = Boolean(f2n || l3n);
+        const weight = L1.mass_g + L2.mass_g + L3.mass_g + 1.31 * (F1.mass_g + F2.mass_g);
+        const rawEct = 0.45 * (L1.sct + L2.sct + L3.sct + 1.31 * (F1.sct + F2.sct)) + (0.0067 * weight - 1.51);
+        const ect = Math.max(0, Math.round(rawEct * 10000) / 10000);
+        const grade = gradeByEct(ect);
+
+        const raw1000 = (L1.price_m2 + L2.price_m2 + L3.price_m2) * 1047 + (F1.price_m2 + F2.price_m2) * 1480;
+        const shop = is5 ? params.shop5 : params.shop3;
+        const base = (raw1000 / 1000) + shop;
+        const costSheet = round3(base * (1 + params.adminPct / 100));
+        const costBox = round3(costSheet + params.boxAdd);
+        const costTray = round3(costSheet + params.trayAdd);
+
+        const priceSheet = round3(costSheet * (1 + params.marginPct / 100));
+        const priceBox = round3(priceSheet + params.boxAdd);
+        const priceTray = round3(priceSheet + params.trayAdd);
+
+        return { is5, weight, ect, grade, raw1000, shop, costSheet, costBox, costTray, priceSheet, priceBox, priceTray, layers: { L1, F1, L2 } };
+    }
+
+    function recalc() {
+        saveSelection();
+        const orig = calcSide("orig");
+        const repl = calcSide("repl");
+        lastRes = { orig, repl };
+
+        document.getElementById("origGradeBadge").textContent = orig.grade;
+        document.getElementById("origEctBadge").textContent = "ECT: " + orig.ect.toFixed(2);
+        document.getElementById("origWeightBadge").textContent = Math.round(orig.weight) + " г/м²";
+        document.getElementById("origRaw1000").textContent = orig.raw1000.toFixed(2) + " грн";
+        document.getElementById("origShopInfo").textContent = orig.shop.toFixed(2) + " грн/м²";
+
+        document.getElementById("replGradeBadge").textContent = repl.grade;
+        document.getElementById("replEctBadge").textContent = "ECT: " + repl.ect.toFixed(2);
+        document.getElementById("replWeightBadge").textContent = Math.round(repl.weight) + " г/м²";
+        document.getElementById("replRaw1000").textContent = repl.raw1000.toFixed(2) + " грн";
+        document.getElementById("replShopInfo").textContent = repl.shop.toFixed(2) + " грн/м²";
+
+        document.getElementById("summaryLayersBadge").textContent =
+            (orig.is5 === repl.is5) ? (orig.is5 ? "5-шаровий" : "3-шаровий") : ((orig.is5 ? "5-шар" : "3-шар") + " vs " + (repl.is5 ? "5-шар" : "3-шар"));
+
+        const eSheet = repl.costSheet > 0 ? ((orig.costSheet / repl.costSheet) - 1) * 100 : 0;
+        const eBox = repl.costBox > 0 ? ((orig.costBox / repl.costBox) - 1) * 100 : 0;
+        const eTray = repl.costTray > 0 ? ((orig.costTray / repl.costTray) - 1) * 100 : 0;
+        const dMoney = orig.costSheet - repl.costSheet;
+        const dWeight = repl.weight - orig.weight;
+        const dEct = repl.ect - orig.ect;
+
+        const eEl = document.getElementById("deltaEconSheet");
+        eEl.textContent = (eSheet >= 0 ? "+" : "") + eSheet.toFixed(1) + "%";
+        eEl.style.color = eSheet >= 0 ? "#15803d" : "#dc2626";
+
+        document.getElementById("deltaEconMoney").textContent = (dMoney >= 0 ? "-" : "+") + Math.abs(dMoney).toFixed(3) + " грн/м²";
+        document.getElementById("deltaWeight").textContent = (dWeight > 0 ? "+" : "") + Math.round(dWeight) + " г/м²";
+        document.getElementById("weightPairText").textContent = Math.round(orig.weight) + " → " + Math.round(repl.weight);
+        document.getElementById("deltaEct").textContent = (dEct >= 0 ? "+" : "") + dEct.toFixed(2);
+        document.getElementById("ectPairText").textContent = orig.grade + " → " + repl.grade;
+
+        function setEcon(id, pct) {
+            const el = document.getElementById(id);
+            el.textContent = (pct >= 0 ? "+" : "") + pct.toFixed(1) + "%";
+            el.style.color = pct >= 0 ? "#15803d" : "#dc2626";
+            el.style.fontWeight = "700";
+        }
+        function setDiff(id, diff) {
+            const el = document.getElementById(id);
+            el.textContent = (diff > 0 ? "+" : "") + diff.toFixed(3);
+            el.style.color = diff <= 0 ? "#15803d" : "#dc2626";
+            el.style.fontWeight = "700";
+        }
+
+        document.getElementById("tblOrigCostSheet").textContent = orig.costSheet.toFixed(3);
+        document.getElementById("tblReplCostSheet").textContent = repl.costSheet.toFixed(3);
+        setEcon("tblEconSheet", eSheet);
+
+        document.getElementById("tblOrigCostBox").textContent = orig.costBox.toFixed(3);
+        document.getElementById("tblReplCostBox").textContent = repl.costBox.toFixed(3);
+        setEcon("tblEconBox", eBox);
+
+        document.getElementById("tblOrigCostTray").textContent = orig.costTray.toFixed(3);
+        document.getElementById("tblReplCostTray").textContent = repl.costTray.toFixed(3);
+        setEcon("tblEconTray", eTray);
+
+        document.getElementById("tblOrigPriceSheet").textContent = orig.priceSheet.toFixed(3);
+        document.getElementById("tblReplPriceSheet").textContent = repl.priceSheet.toFixed(3);
+        setDiff("tblDiffPriceSheet", repl.priceSheet - orig.priceSheet);
+
+        document.getElementById("tblOrigPriceBox").textContent = orig.priceBox.toFixed(3);
+        document.getElementById("tblReplPriceBox").textContent = repl.priceBox.toFixed(3);
+        setDiff("tblDiffPriceBox", repl.priceBox - orig.priceBox);
+
+        document.getElementById("tblOrigPriceTray").textContent = orig.priceTray.toFixed(3);
+        document.getElementById("tblReplPriceTray").textContent = repl.priceTray.toFixed(3);
+        setDiff("tblDiffPriceTray", repl.priceTray - orig.priceTray);
+
+        document.getElementById("btnOrigEctVal").textContent = orig.ect.toFixed(2);
+        document.getElementById("btnReplEctVal").textContent = repl.ect.toFixed(2);
+    }
+
+    function calcBct() {
+        const L = parseFloat(document.getElementById("bctL").value) || 0;
+        const W = parseFloat(document.getElementById("bctW").value) || 0;
+        const P = parseFloat(document.getElementById("bctP").value) || 0;
+        const ect = parseFloat(document.getElementById("bctEct").value) || 0;
+        const extL = L + 2 * P;
+        const extW = W + 2 * P;
+        const Z = 2 * (extL + extW);
+        const bctN = 5.876 * ect * Math.sqrt(Math.max(0, P * Z));
+        const bctKgf = bctN / 9.80665;
+        document.getElementById("bctExtL").textContent = extL.toFixed(1) + " мм";
+        document.getElementById("bctExtW").textContent = extW.toFixed(1) + " мм";
+        document.getElementById("bctPerimZ").textContent = Z.toFixed(1) + " мм";
+        document.getElementById("bctResultN").textContent = Math.round(bctN) + " Н";
+        document.getElementById("bctResultKgf").textContent = bctKgf.toFixed(1) + " кгс";
+    }
+
+    function pullEct(side) {
+        const d = lastRes[side];
+        if (!d) return;
+        document.getElementById("bctEct").value = d.ect.toFixed(2);
+        calcBct();
+        toast("ECT передано в BCT");
+    }
+
+    function renderDb() {
+        const q = (document.getElementById("dbSearchInput").value || "").trim().toLowerCase();
+        const box = document.getElementById("dbListContainer");
+        box.innerHTML = "";
+        const filtered = papers.filter(p => p.name.toLowerCase().includes(q));
+        const list = getSortedPapers(filtered);
+        list.forEach(p => {
+            const m2 = ((p.mass_g / 1000000) * p.price_ton).toFixed(4);
+            const row = document.createElement("div");
+            row.className = "db-item";
+            row.innerHTML =
+                "<div>" +
+                    "<div style='font-weight:800;font-size:14px;'>" + p.name + " <span class='pill'>" + p.mass_g + " г/м²</span> <span class='pill blue'>SCT " + p.sct + "</span></div>" +
+                    "<div style='font-size:12px;color:#64748b;margin-top:4px;'>Ціна/т: <strong style='color:#0f172a;'>" + p.price_ton.toFixed(2) + " грн</strong> • 1 м²: <strong style='color:#15803d;'>" + m2 + " грн</strong></div>" +
+                "</div>" +
+                "<div style='display:flex;gap:6px;'>" +
+                    "<button type='button' class='btn btn-light' data-edit='" + p.id + "'>Зм.</button>" +
+                    "<button type='button' class='btn btn-rose' data-del='" + p.id + "'>✕</button>" +
+                "</div>";
+            box.appendChild(row);
+        });
+    }
+
+    function openModal(id) {
+        const m = document.getElementById("paperModal");
+        if (id) {
+            const p = papers.find(x => x.id === id);
+            if (!p) return;
+            document.getElementById("modalTitle").textContent = "Редагувати картон";
+            document.getElementById("editPaperId").value = p.id;
+            document.getElementById("editPaperName").value = p.name;
+            document.getElementById("editPaperMass").value = p.mass_g;
+            document.getElementById("editPaperSct").value = p.sct;
+            document.getElementById("editPaperPriceTon").value = p.price_ton;
+        } else {
+            document.getElementById("modalTitle").textContent = "Новий картон";
+            document.getElementById("editPaperId").value = "";
+            document.getElementById("editPaperName").value = "";
+            document.getElementById("editPaperMass").value = "";
+            document.getElementById("editPaperSct").value = "";
+            document.getElementById("editPaperPriceTon").value = "";
+        }
+        updateModalM2();
+        m.classList.add("open");
+    }
+
+    function closeModal() {
+        document.getElementById("paperModal").classList.remove("open");
+    }
+
+    function updateModalM2() {
+        const mass = parseFloat(document.getElementById("editPaperMass").value) || 0;
+        const ton = parseFloat(document.getElementById("editPaperPriceTon").value) || 0;
+        document.getElementById("modalPreviewPriceM2").textContent = ((mass / 1000000) * ton).toFixed(4) + " грн";
+    }
+
+    function savePapers() {
+        writeStore("gofro_papers_v2", JSON.stringify(papers));
+        document.getElementById("dbCountBadge").textContent = papers.length + " марок";
+    }
+
+    function downloadText(content, filename, type) {
+        const blob = new Blob([content], { type: type });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url; a.download = filename;
+        document.body.appendChild(a); a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+    }
+
+    // Делегування подій
+    document.addEventListener("click", function (e) {
+        const tabBtn = e.target.closest(".nav-tab");
+        if (tabBtn) { switchTab(tabBtn.dataset.tab); return; }
+
+        const editBtn = e.target.closest("[data-edit]");
+        if (editBtn) { openModal(editBtn.dataset.edit); return; }
+
+        const delBtn = e.target.closest("[data-del]");
+        if (delBtn && papers.length > 1) {
+            papers = papers.filter(x => x.id !== delBtn.dataset.del);
+            savePapers(); fillSelects(); recalc(); renderDb(); toast("Видалено"); return;
+        }
+
+        const actBtn = e.target.closest("[data-action]");
+        if (!actBtn) return;
+        const act = actBtn.dataset.action;
+
+        if (actBtn.classList.contains("sort-btn") && actBtn.dataset.sort) {
+            setSortMode(actBtn.dataset.sort);
+            return;
+        }
+        if (act === "to-bct-orig") { pullEct("orig"); switchTab("bct"); }
+        else if (act === "to-bct-repl") { pullEct("repl"); switchTab("bct"); }
+        else if (act === "pull-orig") { pullEct("orig"); }
+        else if (act === "pull-repl") { pullEct("repl"); }
+        else if (act === "clear5-orig") { document.getElementById("orig_F2").value = ""; document.getElementById("orig_L3").value = ""; recalc(); }
+        else if (act === "clear5-repl") { document.getElementById("repl_F2").value = ""; document.getElementById("repl_L3").value = ""; recalc(); }
+        else if (act === "copy-orig") {
+            ["L1","F1","L2","F2","L3"].forEach(l => { document.getElementById("repl_" + l).value = document.getElementById("orig_" + l).value; });
+            recalc(); toast("Скопійовано");
+        } else if (act === "reset-params") {
+            params = Object.assign({}, DEFAULT_PARAMS);
+            writeStore("gofro_params_v2", JSON.stringify(params));
+            syncParamsInputs(); recalc(); toast("Параметри скинуто");
+        } else if (act === "open-add") { openModal(null); }
+        else if (act === "close-modal") { closeModal(); }
+        else if (act === "reset-db") {
+            papers = JSON.parse(JSON.stringify(DEFAULT_PAPERS));
+            savePapers(); fillSelects(); applySavedSelection(); recalc(); renderDb(); toast("Базу відновлено");
+        } else if (act === "export-json") {
+            downloadText(JSON.stringify(papers, null, 2), "baza_kartoniv.json", "application/json");
+        } else if (act === "export-csv") {
+            const rows = ["Марка;Маса (г);Ціна/т (грн);1 м2 (грн);SCT"].concat(
+                papers.map(p => p.name + ";" + p.mass_g + ";" + p.price_ton + ";" + ((p.mass_g / 1000000) * p.price_ton).toFixed(4) + ";" + p.sct)
+            );
+            downloadText("\uFEFF" + rows.join("\r\n"), "baza_kartoniv.csv", "text/csv;charset=utf-8;");
+        }
+    });
+
+    document.addEventListener("change", function (e) {
+        if (e.target.classList.contains("layer-sel")) recalc();
+        else if (e.target.id === "bctFlute") {
+            const presets = { E: 1.5, B: 3, C: 4, BC: 7, EB: 4.5 };
+            const v = presets[e.target.value] || 4;
+            document.getElementById("bctP").value = v;
+            document.getElementById("bctFluteH").value = v;
+            calcBct();
+        } else if (e.target.id === "importFileInput" && e.target.files[0]) {
+            const file = e.target.files[0];
+            const reader = new FileReader();
+            reader.onload = function (ev) {
+                try {
+                    const txt = ev.target.result;
+                    if (file.name.toLowerCase().endsWith(".json")) {
+                        const arr = JSON.parse(txt);
+                        if (Array.isArray(arr) && arr.length) {
+                            papers = arr.map((x, i) => ({
+                                id: x.id || "imp_" + Date.now() + "_" + i,
+                                name: String(x.name || "").trim(),
+                                mass_g: parseFloat(x.mass_g),
+                                price_ton: parseFloat(x.price_ton),
+                                sct: parseFloat(x.sct)
+                            })).filter(x => x.name && !isNaN(x.mass_g) && !isNaN(x.price_ton) && !isNaN(x.sct));
+                        }
+                    } else {
+                        const lines = txt.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+                        const parsed = [];
+                        lines.forEach((line, i) => {
+                            if (i === 0 && (line.toLowerCase().includes("марка") || line.toLowerCase().includes("name"))) return;
+                            const sep = line.includes(";") ? ";" : ",";
+                            const c = line.split(sep).map(s => s.trim().replace(/^"|"$/g, ""));
+                            if (c.length >= 4) {
+                                const name = c[0];
+                                const mass_g = parseFloat(c[1].replace(",", "."));
+                                const price_ton = parseFloat(c[2].replace(",", "."));
+                                const sct = parseFloat((c[4] || c[3]).replace(",", "."));
+                                if (name && !isNaN(mass_g) && !isNaN(price_ton) && !isNaN(sct)) {
+                                    parsed.push({ id: "csv_" + Date.now() + "_" + i, name, mass_g, price_ton, sct });
+                                }
+                            }
+                        });
+                        if (parsed.length) papers = parsed;
+                    }
+                    savePapers(); fillSelects(); recalc(); renderDb(); toast("Імпортовано: " + papers.length);
+                } catch (err) { toast("Помилка імпорту"); }
+                e.target.value = "";
+            };
+            reader.readAsText(file, "UTF-8");
+        }
+    });
+
+    document.addEventListener("input", function (e) {
+        if (e.target.classList.contains("param-inp")) {
+            params.marginPct = parseFloat(document.getElementById("paramMargin").value) || 0;
+            params.adminPct = parseFloat(document.getElementById("paramAdmin").value) || 0;
+            params.boxAdd = parseFloat(document.getElementById("paramBoxAdd").value) || 0;
+            params.trayAdd = parseFloat(document.getElementById("paramTrayAdd").value) || 0;
+            params.shop3 = parseFloat(document.getElementById("paramShop3").value) || 0;
+            params.shop5 = parseFloat(document.getElementById("paramShop5").value) || 0;
+            writeStore("gofro_params_v2", JSON.stringify(params));
+            document.getElementById("paramsSummaryTag").textContent = params.marginPct + "% / " + params.adminPct + "%";
+            recalc();
+        } else if (e.target.classList.contains("bct-inp")) {
+            calcBct();
+        } else if (e.target.id === "dbSearchInput") {
+            renderDb();
+        } else if (e.target.id === "editPaperMass" || e.target.id === "editPaperPriceTon") {
+            updateModalM2();
+        }
+    });
+
+    document.getElementById("paperForm").addEventListener("submit", function (e) {
+        e.preventDefault();
+        const id = document.getElementById("editPaperId").value;
+        const name = document.getElementById("editPaperName").value.trim();
+        const mass_g = parseFloat(document.getElementById("editPaperMass").value);
+        const sct = parseFloat(document.getElementById("editPaperSct").value);
+        const price_ton = parseFloat(document.getElementById("editPaperPriceTon").value);
+        if (!name || isNaN(mass_g) || isNaN(sct) || isNaN(price_ton)) return;
+
+        if (id) {
+            const idx = papers.findIndex(x => x.id === id);
+            if (idx !== -1) papers[idx] = { id, name, mass_g, price_ton, sct };
+        } else {
+            papers.push({ id: "p_" + Date.now(), name, mass_g, price_ton, sct });
+        }
+        savePapers(); fillSelects(); recalc(); renderDb(); closeModal(); toast("Збережено");
+    });
+
+    function syncParamsInputs() {
+        document.getElementById("paramMargin").value = params.marginPct;
+        document.getElementById("paramAdmin").value = params.adminPct;
+        document.getElementById("paramBoxAdd").value = params.boxAdd;
+        document.getElementById("paramTrayAdd").value = params.trayAdd;
+        document.getElementById("paramShop3").value = params.shop3;
+        document.getElementById("paramShop5").value = params.shop5;
+        document.getElementById("paramsSummaryTag").textContent = params.marginPct + "% / " + params.adminPct + "%";
+    }
+
+    try {
+        const sp = JSON.parse(readStore("gofro_papers_v2") || "null");
+        papers = (Array.isArray(sp) && sp.length) ? sp : JSON.parse(JSON.stringify(DEFAULT_PAPERS));
+    } catch (e) { papers = JSON.parse(JSON.stringify(DEFAULT_PAPERS)); }
+
+    try {
+        const st = JSON.parse(readStore("gofro_params_v2") || "null");
+        if (st) params = Object.assign({}, DEFAULT_PARAMS, st);
+    } catch (e) {}
+
+    const savedSort = readStore("gofro_sort_v2");
+    if (savedSort === "asc" || savedSort === "desc" || savedSort === "default") {
+        sortMode = savedSort;
+    }
+
+    syncSortButtons();
+    syncParamsInputs();
+    fillSelects();
+    applySavedSelection();
+    recalc();
+    calcBct();
+    renderDb();
+})();
+</script>
+</body>
+</html>
