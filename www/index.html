@@ -346,11 +346,15 @@
                     </label>
                 </div>
                 <div style="margin-top:10px; padding-top:10px; border-top:1px solid #f1f5f9;">
-                    <label style="margin-bottom:6px;">Сортування за назвою:</label>
-                    <div class="btn-row-3">
+                    <label style="margin-bottom:6px;">Сортування бази картонів:</label>
+                    <div class="btn-row-3" style="margin-bottom:8px;">
                         <button type="button" class="btn btn-light sort-btn" data-sort="default" id="sortDefaultBtn">Початковий</button>
-                        <button type="button" class="btn btn-light sort-btn" data-sort="asc" id="sortAscBtn">А → Я</button>
-                        <button type="button" class="btn btn-light sort-btn" data-sort="desc" id="sortDescBtn">Я → А</button>
+                        <button type="button" class="btn btn-light sort-btn" data-sort="name_asc" id="sortNameAscBtn">Назва А → Я</button>
+                        <button type="button" class="btn btn-light sort-btn" data-sort="name_desc" id="sortNameDescBtn">Назва Я → А</button>
+                    </div>
+                    <div class="btn-row-2" style="padding:0; background:none;">
+                        <button type="button" class="btn btn-light sort-btn" data-sort="mass_asc" id="sortMassAscBtn">г/м² ↑ (від меншої)</button>
+                        <button type="button" class="btn btn-light sort-btn" data-sort="mass_desc" id="sortMassDescBtn">г/м² ↓ (від більшої)</button>
                     </div>
                 </div>
             </div>
@@ -445,7 +449,8 @@
 
     let papers = [];
     let params = Object.assign({}, DEFAULT_PARAMS);
-    let sortMode = "default"; // "default" | "asc" | "desc"
+    const VALID_SORTS = ["default", "name_asc", "name_desc", "mass_asc", "mass_desc"];
+    let sortMode = "default";
     let lastRes = { orig: null, repl: null };
 
     function naturalCompare(a, b) {
@@ -457,16 +462,38 @@
 
     function getSortedPapers(list) {
         const arr = list.slice();
-        if (sortMode === "asc") {
-            arr.sort(function (x, y) { return naturalCompare(x.name, y.name); });
-        } else if (sortMode === "desc") {
-            arr.sort(function (x, y) { return naturalCompare(y.name, x.name); });
+        if (sortMode === "name_asc") {
+            arr.sort(function (x, y) {
+                const c = naturalCompare(x.name, y.name);
+                return c !== 0 ? c : (Number(x.mass_g) - Number(y.mass_g));
+            });
+        } else if (sortMode === "name_desc") {
+            arr.sort(function (x, y) {
+                const c = naturalCompare(y.name, x.name);
+                return c !== 0 ? c : (Number(y.mass_g) - Number(x.mass_g));
+            });
+        } else if (sortMode === "mass_asc") {
+            arr.sort(function (x, y) {
+                const d = (Number(x.mass_g) || 0) - (Number(y.mass_g) || 0);
+                return d !== 0 ? d : naturalCompare(x.name, y.name);
+            });
+        } else if (sortMode === "mass_desc") {
+            arr.sort(function (x, y) {
+                const d = (Number(y.mass_g) || 0) - (Number(x.mass_g) || 0);
+                return d !== 0 ? d : naturalCompare(x.name, y.name);
+            });
         }
         return arr;
     }
 
     function syncSortButtons() {
-        const map = { default: "sortDefaultBtn", asc: "sortAscBtn", desc: "sortDescBtn" };
+        const map = {
+            default: "sortDefaultBtn",
+            name_asc: "sortNameAscBtn",
+            name_desc: "sortNameDescBtn",
+            mass_asc: "sortMassAscBtn",
+            mass_desc: "sortMassDescBtn"
+        };
         Object.keys(map).forEach(function (mode) {
             const btn = document.getElementById(map[mode]);
             if (!btn) return;
@@ -476,11 +503,9 @@
     }
 
     function setSortMode(mode) {
-        sortMode = (mode === "asc" || mode === "desc") ? mode : "default";
+        sortMode = VALID_SORTS.indexOf(mode) !== -1 ? mode : "default";
         writeStore("gofro_sort_v2", sortMode);
         syncSortButtons();
-        fillSelects();
-        applySavedSelection();
         renderDb();
     }
 
@@ -952,9 +977,9 @@
     } catch (e) {}
 
     const savedSort = readStore("gofro_sort_v2");
-    if (savedSort === "asc" || savedSort === "desc" || savedSort === "default") {
-        sortMode = savedSort;
-    }
+    if (savedSort === "asc") sortMode = "name_asc";
+    else if (savedSort === "desc") sortMode = "name_desc";
+    else if (VALID_SORTS.indexOf(savedSort) !== -1) sortMode = savedSort;
 
     syncSortButtons();
     syncParamsInputs();
