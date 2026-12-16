@@ -392,7 +392,7 @@
         </div>
         <div id="dbListContainer"></div>
         <div style="text-align:center; margin-top:12px;">
-            <button type="button" class="btn btn-rose" data-action="reset-db">Скинути базу до 28 позицій</button>
+            <button type="button" class="btn btn-rose" data-action="reset-db">Скинути базу до 39 позицій</button>
         </div>
     </section>
 
@@ -424,6 +424,26 @@
     <button type="button" class="nav-tab" data-tab="db">База картонів</button>
     <button type="button" class="nav-tab" data-tab="comps">Список композицій</button>
 </nav>
+
+<div id="exportModal" class="modal-bg">
+    <div class="modal-card" style="max-width:480px;">
+        <div class="card-head">
+            <span id="exportModalTitle">Експорт бази картонів</span>
+            <button type="button" data-action="close-export-modal" style="background:none;border:none;color:#fff;font-size:16px;font-weight:700;cursor:pointer;">✕</button>
+        </div>
+        <div class="card-body">
+            <div style="font-size:11px;color:#64748b;margin-bottom:8px;">
+                У вбудованому браузері Android (WebView/Capacitor) пряме завантаження файлів може блокуватися. Скопіюйте текст або натисніть «Завантажити файл».
+            </div>
+            <textarea id="exportTextarea" rows="10" readonly style="width:100%;padding:10px;border-radius:12px;border:1px solid #cbd5e1;background:#f8fafc;color:#0f172a;font-family:monospace;font-size:11px;margin-bottom:10px;"></textarea>
+            <div class="btn-row-3" style="padding:0;background:none;">
+                <button type="button" class="btn btn-blue" data-action="copy-export-text">Копіювати</button>
+                <button type="button" class="btn btn-green" data-action="trigger-export-download">Файл</button>
+                <button type="button" class="btn btn-light" data-action="close-export-modal">Закрити</button>
+            </div>
+        </div>
+    </div>
+</div>
 
 <div id="paperModal" class="modal-bg">
     <div class="modal-card">
@@ -500,38 +520,45 @@
 <script>
 (function () {
     const DEFAULT_PAPERS = [
-        { id: "p1", name: "Б-НК-80", mass_g: 80, price_ton: 28868.35, sct: 0.6 },
-        { id: "p2", name: "Б-1-90", mass_g: 90, price_ton: 22286.81, sct: 0.8 },
-        { id: "p3", name: "Б-1-100", mass_g: 100, price_ton: 21298.75, sct: 1.2 },
-        { id: "p4", name: "КТ-1-112", mass_g: 112, price_ton: 23346.50, sct: 1.6 },
-        { id: "p5", name: "КТУ-120", mass_g: 120, price_ton: 24190.65, sct: 1.9 },
-        { id: "p6", name: "КТУ-130", mass_g: 130, price_ton: 23484.12, sct: 2.1 },
-        { id: "p7", name: "КТУ-150", mass_g: 150, price_ton: 22617.11, sct: 2.4 },
-        { id: "p8", name: "КТУ-170", mass_g: 170, price_ton: 22463.78, sct: 2.7 },
-        { id: "p9", name: "КТУ-190", mass_g: 190, price_ton: 22247.54, sct: 3.0 },
-        { id: "p10", name: "КТ-1-230", mass_g: 230, price_ton: 20688.51, sct: 3.4 },
-        { id: "p11", name: "КТ-1-255", mass_g: 255, price_ton: 20527.11, sct: 3.8 },
-        { id: "p12", name: "КТ-ВП-130", mass_g: 130, price_ton: 25248.31, sct: 2.0 },
-        { id: "p13", name: "КТ-ВП-170", mass_g: 170, price_ton: 24206.76, sct: 2.6 },
-        { id: "p14", name: "КТ-ВП-190", mass_g: 190, price_ton: 23948.71, sct: 2.9 },
-        { id: "p15", name: "КТ-Н-140", mass_g: 140, price_ton: 36053.39, sct: 2.6 },
-        { id: "p16", name: "КТ-Н-200", mass_g: 200, price_ton: 33377.14, sct: 3.5 },
-        { id: "p17", name: "КТ-Н-420", mass_g: 420, price_ton: 34350.03, sct: 7.0 },
-        { id: "p18", name: "TLW-130", mass_g: 130, price_ton: 32212.73, sct: 1.9 },
-        { id: "p19", name: "TLW-150", mass_g: 150, price_ton: 31009.47, sct: 2.2 },
-        { id: "p20", name: "TLW-190", mass_g: 190, price_ton: 28748.90, sct: 2.9 },
-        { id: "p21", name: "F-LUX-180", mass_g: 180, price_ton: 36210.14, sct: 2.5 },
-        { id: "p22", name: "MM-X-140", mass_g: 140, price_ton: 42120.00, sct: 2.2 },
-        { id: "p23", name: "NPF-400", mass_g: 400, price_ton: 43467.38, sct: 7.0 },
-        { id: "p24", name: "КМ-0-140", mass_g: 140, price_ton: 35530.00, sct: 2.7 },
-        { id: "p25", name: "КМУ-140", mass_g: 140, price_ton: 38000.00, sct: 2.9 },
-        { id: "p26", name: "КТП-150", mass_g: 150, price_ton: 36000.00, sct: 2.4 },
-        { id: "p27", name: "Leipa-125", mass_g: 125, price_ton: 45000.00, sct: 2.0 },
-        { id: "p28", name: "Leipa-150", mass_g: 150, price_ton: 46000.00, sct: 2.1 },
-        { id: "p29", name: "КТУ-112", mass_g: 112, price_ton: 23500.00, sct: 1.6 },
-        { id: "p30", name: "Б-0-НК-80", mass_g: 80, price_ton: 24000.00, sct: 0.6 },
-        { id: "p31", name: "КТН-П-200", mass_g: 200, price_ton: 35000.00, sct: 3.5 },
-        { id: "p32", name: "NPF-К-400", mass_g: 400, price_ton: 43500.00, sct: 7.0 }
+        { id: "p1", name: "Б-НК-80", mass_g: 80, price_ton: 27622.42, sct: 0.6 },
+        { id: "p2", name: "Б-1-90", mass_g: 90, price_ton: 26963.83, sct: 0.8 },
+        { id: "p3", name: "Б-1-100", mass_g: 100, price_ton: 25294.39, sct: 1.2 },
+        { id: "p4", name: "КТ-1-112", mass_g: 112, price_ton: 26156.41, sct: 1.6 },
+        { id: "p5", name: "КТУ-120", mass_g: 120, price_ton: 26996.80, sct: 1.9 },
+        { id: "p6", name: "КТУ-130", mass_g: 130, price_ton: 26361.25, sct: 2.1 },
+        { id: "p7", name: "КТУ-150", mass_g: 150, price_ton: 25201.31, sct: 2.4 },
+        { id: "p8", name: "КТУ-170", mass_g: 170, price_ton: 25047.64, sct: 2.7 },
+        { id: "p9", name: "КТУ-190", mass_g: 190, price_ton: 24494.04, sct: 3 },
+        { id: "p10", name: "КТ-1-230", mass_g: 230, price_ton: 23362.56, sct: 3.4 },
+        { id: "p11", name: "КТ-1-255", mass_g: 255, price_ton: 22725.80, sct: 3.8 },
+        { id: "p12", name: "КТ-ВП-130", mass_g: 130, price_ton: 27460.60, sct: 2 },
+        { id: "p13", name: "КТ-ВП-170", mass_g: 170, price_ton: 25423.16, sct: 2.6 },
+        { id: "p14", name: "КТ-ВП-190", mass_g: 190, price_ton: 24188.51, sct: 2.9 },
+        { id: "p15", name: "КТ-Н-140", mass_g: 140, price_ton: 35188.76, sct: 2.6 },
+        { id: "p16", name: "КТ-Н-200", mass_g: 200, price_ton: 34923.58, sct: 3.5 },
+        { id: "p17", name: "КТ-Н-420", mass_g: 420, price_ton: 31372.88, sct: 7 },
+        { id: "p18", name: "TLW-130", mass_g: 130, price_ton: 33271.53, sct: 1.9 },
+        { id: "p19", name: "TLW-150", mass_g: 150, price_ton: 31966.17, sct: 2.2 },
+        { id: "p20", name: "TLW-190", mass_g: 190, price_ton: 29620.93, sct: 2.9 },
+        { id: "p21", name: "F-LUX-180", mass_g: 180, price_ton: 38528.59, sct: 2.5 },
+        { id: "p22", name: "MM-X-140", mass_g: 140, price_ton: 39357.14, sct: 2.4 },
+        { id: "p23", name: "MM-X-180", mass_g: 180, price_ton: 40000.00, sct: 3 },
+        { id: "p24", name: "NPF-400", mass_g: 400, price_ton: 1.00, sct: 7 },
+        { id: "p25", name: "КМ-0-140", mass_g: 140, price_ton: 29608.33, sct: 2.7 },
+        { id: "p26", name: "КМУ-140", mass_g: 140, price_ton: 28250.00, sct: 2.6 },
+        { id: "p27", name: "КМУ-125", mass_g: 125, price_ton: 28250.00, sct: 2.4 },
+        { id: "p28", name: "КМУ-120", mass_g: 120, price_ton: 28250.00, sct: 2.2 },
+        { id: "p29", name: "КМУ-110", mass_g: 110, price_ton: 28250.00, sct: 2 },
+        { id: "p30", name: "ПМ-0-90", mass_g: 90, price_ton: 34200.00, sct: 1.4 },
+        { id: "p31", name: "ПМ-0-100", mass_g: 100, price_ton: 33900.00, sct: 1.7 },
+        { id: "p32", name: "КТП-150", mass_g: 150, price_ton: 29100.00, sct: 2.5 },
+        { id: "p33", name: "КТП-125", mass_g: 125, price_ton: 30350.00, sct: 2.15 },
+        { id: "p34", name: "Leipa-125", mass_g: 125, price_ton: 1.00, sct: 2 },
+        { id: "p35", name: "Leipa-150", mass_g: 150, price_ton: 1.00, sct: 2.1 },
+        { id: "p36", name: "КТУ-112", mass_g: 112, price_ton: 23500.00, sct: 1.6 },
+        { id: "p37", name: "Б-0-НК-80", mass_g: 80, price_ton: 24000.00, sct: 0.6 },
+        { id: "p38", name: "КТН-П-200", mass_g: 200, price_ton: 35000.00, sct: 3.5 },
+        { id: "p39", name: "NPF-К-400", mass_g: 400, price_ton: 43500.00, sct: 7.0 }
     ];
 
     const DEFAULT_PARAMS = { marginPct: 15, adminPct: 15, boxAdd: 2.30, trayAdd: 3.25, shop3: 2.01, shop5: 3.57 };
@@ -910,14 +937,63 @@
         document.getElementById("dbCountBadge").textContent = papers.length + " марок";
     }
 
-    function downloadText(content, filename, type) {
-        const blob = new Blob([content], { type: type });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url; a.download = filename;
-        document.body.appendChild(a); a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
+    let lastExportPayload = { content: "", filename: "", type: "" };
+
+    function triggerBrowserDownload(content, filename, type) {
+        try {
+            const blob = new Blob([content], { type: type });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = filename;
+            a.style.display = "none";
+            document.body.appendChild(a);
+            a.click();
+            setTimeout(function () {
+                if (a.parentNode) a.parentNode.removeChild(a);
+                URL.revokeObjectURL(url);
+            }, 1500);
+            return true;
+        } catch (err) {
+            return false;
+        }
+    }
+
+    function openExportModal(title, content, filename, type) {
+        lastExportPayload = { content, filename, type };
+        triggerBrowserDownload(content, filename, type);
+        const m = document.getElementById("exportModal");
+        const t = document.getElementById("exportModalTitle");
+        const ta = document.getElementById("exportTextarea");
+        if (t) t.textContent = title;
+        if (ta) {
+            ta.value = content;
+            ta.focus();
+            ta.select();
+        }
+        if (m) m.classList.add("open");
+    }
+
+    function closeExportModal() {
+        const m = document.getElementById("exportModal");
+        if (m) m.classList.remove("open");
+    }
+
+    function copyExportText() {
+        const ta = document.getElementById("exportTextarea");
+        const txt = ta ? ta.value : lastExportPayload.content;
+        if (!txt) return;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(txt).then(function () {
+                toast("Скопійовано у буфер обміну");
+            }).catch(function () {
+                if (ta) { ta.focus(); ta.select(); }
+                try { document.execCommand("copy"); toast("Скопійовано"); } catch (e) { toast("Виділіть текст вручну"); }
+            });
+        } else {
+            if (ta) { ta.focus(); ta.select(); }
+            try { document.execCommand("copy"); toast("Скопійовано"); } catch (e) { toast("Виділіть текст вручну"); }
+        }
     }
 
 
@@ -2565,11 +2641,20 @@
             papers = JSON.parse(JSON.stringify(DEFAULT_PAPERS));
             savePapers(); fillSelects(); fillPresetSelects(); applySavedSelection(); recalc(); renderDb(); toast("Базу відновлено");
         } else if (act === "export-json") {
-            downloadText(JSON.stringify(papers, null, 2), "baza_kartoniv.json", "application/json");
+            openExportModal("Експорт JSON", JSON.stringify(papers, null, 2), "baza_kartoniv.json", "application/json");
         } else if (act === "open-comp-add") {
             openCompModal(null);
         } else if (act === "close-comp-modal") {
             closeCompModal();
+        } else if (act === "close-export-modal") {
+            closeExportModal();
+        } else if (act === "copy-export-text") {
+            copyExportText();
+        } else if (act === "trigger-export-download") {
+            if (lastExportPayload.content) {
+                triggerBrowserDownload(lastExportPayload.content, lastExportPayload.filename, lastExportPayload.type);
+                toast("Спроба завантаження: " + lastExportPayload.filename);
+            }
         } else if (act === "reset-comps") {
             compositions = JSON.parse(JSON.stringify(DEFAULT_COMPOSITIONS));
             saveCompositions(); fillPresetSelects(); renderCompositions();
@@ -2578,7 +2663,7 @@
             const rows = ["Марка;Маса (г);Ціна/т (грн);1 м2 (грн);SCT"].concat(
                 papers.map(p => p.name + ";" + p.mass_g + ";" + p.price_ton + ";" + ((p.mass_g / 1000000) * p.price_ton).toFixed(4) + ";" + p.sct)
             );
-            downloadText("\uFEFF" + rows.join("\r\n"), "baza_kartoniv.csv", "text/csv;charset=utf-8;");
+            openExportModal("Експорт CSV", "\uFEFF" + rows.join("\r\n"), "baza_kartoniv.csv", "text/csv;charset=utf-8;");
         }
     });
 
