@@ -32,9 +32,15 @@ jobs:
             npx cap add android
           fi
           npx cap sync android
-          if [ -f "icon.png" ]; then
+          ICON_SRC=""
+          if [ -f "www/icon.png" ]; then
+            ICON_SRC="www/icon.png"
+          elif [ -f "icon.png" ]; then
+            ICON_SRC="icon.png"
+          fi
+          if [ -n "$ICON_SRC" ]; then
             mkdir -p assets
-            cp icon.png assets/icon.png
+            cp "$ICON_SRC" assets/icon.png
             npx capacitor-assets generate --android --iconBackgroundColor '#ffffff' --iconBackgroundColorDark '#ffffff'
           fi
 
