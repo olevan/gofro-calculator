@@ -4,6 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta name="theme-color" content="#1e3a8a">
+    <link rel="icon" type="image/png" href="./icon.png">
+    <link rel="apple-touch-icon" href="./icon.png">
     <title>ГофроКалькулятор Pro</title>
     <style>
         * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -32,6 +34,10 @@
             background: rgba(245, 158, 11, 0.2); border: 1px solid rgba(251, 191, 36, 0.5);
             color: #fbbf24; font-weight: 800; font-size: 14px;
             display: flex; align-items: center; justify-content: center;
+            overflow: hidden; flex-shrink: 0;
+        }
+        .logo img {
+            width: 100%; height: 100%; object-fit: cover; display: block;
         }
         .title { font-size: 15px; font-weight: 700; line-height: 1.2; }
         .subtitle { font-size: 11px; color: #cbd5e1; margin-top: 2px; }
@@ -155,7 +161,10 @@
 
 <header>
     <div class="brand">
-        <div class="logo">ГК</div>
+        <div class="logo" aria-label="ГофроКалькулятор">
+            <img id="appIconImg" src="./icon.png" alt="ГК" onerror="this.style.display='none'; document.getElementById('appIconFallback').style.display='flex';">
+            <span id="appIconFallback" style="display:none; width:100%; height:100%; align-items:center; justify-content:center;">ГК</span>
+        </div>
         <div>
             <div class="title">ГофроКалькулятор</div>
             <div class="subtitle" id="headerSubtitle">Розрахунок прайсу та підбір</div>
@@ -2432,7 +2441,7 @@
                 const o = document.createElement("option");
                 o.value = c.id;
                 const prof = c.profiles ? " [" + c.profiles + "]" : "";
-                o.textContent = c.code + " • " + c.name + prof + " (" + getCompLayers(c).join("/") + ")";
+                o.textContent = c.code;
                 sel.appendChild(o);
             });
             if (prev && Array.from(sel.options).some(o => o.value === prev)) sel.value = prev;
