@@ -1,4 +1,4 @@
-name: Build Android APK
+name: Build Gofro Calculator APK
 
 on:
   push:
@@ -24,13 +24,19 @@ jobs:
           distribution: 'temurin'
           java-version: '21'
 
-      - name: Install dependencies and initialize Android project
+      - name: Install Capacitor and assets generator
         run: |
           npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
+          npm install -D @capacitor/assets
           if [ ! -d "android" ]; then
             npx cap add android
           fi
           npx cap sync android
+          if [ -f "icon.png" ]; then
+            mkdir -p assets
+            cp icon.png assets/icon.png
+            npx capacitor-assets generate --android --iconBackgroundColor '#ffffff' --iconBackgroundColorDark '#ffffff'
+          fi
 
       - name: Build Debug APK
         run: |
@@ -38,8 +44,13 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon --stacktrace
 
+      - name: Prepare readable APK filename
+        run: |
+          mkdir -p dist-apk
+          cp android/app/build/outputs/apk/debug/app-debug.apk dist-apk/Gofro-Calculator.apk
+
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: gofro-calculator-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: Gofro-Calculator-APK
+          path: dist-apk/Gofro-Calculator.apk
