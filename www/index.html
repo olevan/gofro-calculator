@@ -155,21 +155,65 @@
         .comp-actions {
             margin-top: 10px; display: flex; gap: 6px; flex-wrap: wrap;
         }
-        .filter-chips {
-            display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px;
-        }
-        .chip-btn {
-            border: 1px solid #cbd5e1; background: #f8fafc; color: #334155;
-            border-radius: 999px; padding: 6px 12px; font-size: 12px; font-weight: 700;
+        .formula-toggle {
+            width: 100%;
+            margin-top: 12px;
+            padding: 10px 12px;
+            border-radius: 12px;
+            border: 1px solid #cbd5e1;
+            background: #f8fafc;
+            color: #1e293b;
+            font-size: 12px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
             cursor: pointer;
+            text-align: left;
         }
-        .chip-btn.active {
-            background: #1e3a8a; color: #fff; border-color: #1e3a8a;
+        .formula-toggle:active {
+            background: #e2e8f0;
+        }
+        .formula-chevron {
+            font-size: 11px;
+            color: #64748b;
+            transition: transform 0.2s ease;
+        }
+        .formula-toggle.open .formula-chevron {
+            transform: rotate(180deg);
         }
         .formula-note {
-            margin-top: 10px; padding: 10px 12px; border-radius: 12px;
-            background: #f8fafc; border: 1px solid #e2e8f0; font-size: 11px; color: #475569;
-            line-height: 1.45;
+            display: none;
+            margin-top: 8px;
+            padding: 12px;
+            border-radius: 12px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            font-size: 12px;
+            color: #334155;
+            line-height: 1.55;
+        }
+        .formula-note.open {
+            display: block;
+        }
+        .math-eq {
+            margin: 6px 0;
+            padding: 8px 10px;
+            border-radius: 8px;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            font-size: 13px;
+            color: #0f172a;
+            text-align: center;
+            overflow-x: auto;
+            white-space: nowrap;
+        }
+        .math-eq i, .formula-note i {
+            font-family: Georgia, "Times New Roman", serif;
+        }
+        .math-eq sub, .math-eq sup, .formula-note sub, .formula-note sup {
+            font-size: 0.72em;
+            line-height: 0;
         }
     </style>
 </head>
@@ -397,8 +441,23 @@
                     </div>
                 </div>
 
-                <div class="formula-note">
-                    <strong>Повна формула Маккі:</strong> $BCT = 2.028 \cdot ECT^{0.746} \cdot (\sqrt{D_x \cdot D_y})^{0.254} \cdot Z^{0.492}$ (де $ECT$ у кН/м, $Z$ та $P$ у мм). Якщо $D_x$ або $D_y$ не задано, оцінюється через $D \approx 66.1 \cdot ECT \cdot P^2$.
+                <button type="button" class="formula-toggle" id="bctFormulaToggle" data-action="toggle-bct-formula" aria-expanded="false">
+                    <span>Повна формула Маккі (показати / сховати)</span>
+                    <span class="formula-chevron">▼</span>
+                </button>
+                <div class="formula-note" id="bctFormulaBox">
+                    <div class="math-eq">
+                        <i>BCT</i> = 2.028 &middot; <i>ECT</i><sup>0.746</sup> &middot; (&radic;<span style="border-top:1px solid #0f172a; padding:0 2px;"><i>D</i><sub>x</sub> &middot; <i>D</i><sub>y</sub></span>)<sup>0.254</sup> &middot; <i>Z</i><sup>0.492</sup>
+                    </div>
+                    <div>
+                        де <strong><i>ECT</i></strong> — у кН/м, <strong><i>Z</i></strong> (периметр) та <strong><i>P</i></strong> (товщина) — у мм.
+                    </div>
+                    <div style="margin-top:4px;">
+                        Якщо <strong><i>D</i><sub>x</sub></strong> або <strong><i>D</i><sub>y</sub></strong> не задано вручну, жорсткість оцінюється автоматично:
+                    </div>
+                    <div class="math-eq" style="margin-bottom:0;">
+                        <i>D</i> &approx; 66.1 &middot; <i>ECT</i> &middot; <i>P</i><sup>2</sup>
+                    </div>
                 </div>
             </div>
         </div>
@@ -454,17 +513,16 @@
                 </div>
 
                 <div style="margin-bottom:10px; padding-top:8px; border-top:1px solid #f1f5f9;">
-                    <label style="margin-bottom:4px;">Сортування по коду:</label>
-                    <div class="btn-row-3" style="padding:0; background:none;">
-                        <button type="button" class="btn btn-blue comp-sort-btn" data-comp-sort="code_asc" id="compSortCodeAsc">Код ↑ (А–Я / 0–9)</button>
-                        <button type="button" class="btn btn-light comp-sort-btn" data-comp-sort="code_desc" id="compSortCodeDesc">Код ↓ (Я–А / 9–0)</button>
-                        <button type="button" class="btn btn-light comp-sort-btn" data-comp-sort="default" id="compSortDefault">Початковий</button>
+                    <label style="margin-bottom:6px;">Сортування по коду:</label>
+                    <div class="btn-row-2" style="padding:0; background:none;">
+                        <button type="button" class="btn btn-blue comp-sort-btn" data-comp-sort="code_asc" id="compSortCodeAsc">Код ↑ (0–9 / А–Я)</button>
+                        <button type="button" class="btn btn-light comp-sort-btn" data-comp-sort="code_desc" id="compSortCodeDesc">Код ↓ (9–0 / Я–А)</button>
                     </div>
                 </div>
 
                 <div style="margin-bottom:10px; padding-top:8px; border-top:1px solid #f1f5f9;">
-                    <label style="margin-bottom:2px;">Фільтрування за профілем:</label>
-                    <div id="compProfileFilters" class="filter-chips"></div>
+                    <label for="compProfileSelect" style="margin-bottom:6px;">Фільтрування за профілем:</label>
+                    <select id="compProfileSelect"></select>
                 </div>
 
                 <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; padding-top:8px; border-top:1px solid #f1f5f9;">
@@ -1231,37 +1289,34 @@
     }
 
     function renderProfileFilters() {
-        const box = document.getElementById("compProfileFilters");
-        if (!box) return;
+        const sel = document.getElementById("compProfileSelect");
+        if (!sel) return;
         const profs = getAvailableProfiles();
         if (selectedProfileFilter !== "ALL" && profs.indexOf(selectedProfileFilter) === -1) {
             selectedProfileFilter = "ALL";
         }
-        box.innerHTML = "";
+        sel.innerHTML = "";
 
-        const allBtn = document.createElement("button");
-        allBtn.type = "button";
-        allBtn.className = "chip-btn" + (selectedProfileFilter === "ALL" ? " active" : "");
-        allBtn.dataset.profileFilter = "ALL";
-        allBtn.textContent = "Усі (" + compositions.length + ")";
-        box.appendChild(allBtn);
+        const allOpt = document.createElement("option");
+        allOpt.value = "ALL";
+        allOpt.textContent = "Усі профілі (" + compositions.length + ")";
+        sel.appendChild(allOpt);
 
         profs.forEach(prof => {
             const count = compositions.filter(c => parseCompProfiles(c).indexOf(prof) !== -1).length;
-            const btn = document.createElement("button");
-            btn.type = "button";
-            btn.className = "chip-btn" + (selectedProfileFilter === prof ? " active" : "");
-            btn.dataset.profileFilter = prof;
-            btn.textContent = (prof === "NONE" ? "Без профілю" : prof) + " (" + count + ")";
-            box.appendChild(btn);
+            const opt = document.createElement("option");
+            opt.value = prof;
+            opt.textContent = (prof === "NONE" ? "Без профілю" : ("Профіль " + prof)) + " (" + count + ")";
+            sel.appendChild(opt);
         });
+
+        sel.value = selectedProfileFilter;
     }
 
     function syncCompSortButtons() {
         const map = {
             code_asc: "compSortCodeAsc",
-            code_desc: "compSortCodeDesc",
-            default: "compSortDefault"
+            code_desc: "compSortCodeDesc"
         };
         Object.keys(map).forEach(mode => {
             const btn = document.getElementById(map[mode]);
@@ -1271,7 +1326,7 @@
     }
 
     function setCompSortMode(mode) {
-        compSortMode = ["code_asc", "code_desc", "default"].indexOf(mode) !== -1 ? mode : "code_asc";
+        compSortMode = ["code_asc", "code_desc"].indexOf(mode) !== -1 ? mode : "code_asc";
         writeStore("gofro_comp_sort_v1", compSortMode);
         syncCompSortButtons();
         renderCompositions();
@@ -1279,14 +1334,14 @@
 
     function getSortedCompositions(list) {
         const arr = list.slice();
-        if (compSortMode === "code_asc") {
-            arr.sort((a, b) => {
-                const c = naturalCompare(a.code, b.code);
-                return c !== 0 ? c : naturalCompare(a.name, b.name);
-            });
-        } else if (compSortMode === "code_desc") {
+        if (compSortMode === "code_desc") {
             arr.sort((a, b) => {
                 const c = naturalCompare(b.code, a.code);
+                return c !== 0 ? c : naturalCompare(a.name, b.name);
+            });
+        } else {
+            arr.sort((a, b) => {
+                const c = naturalCompare(a.code, b.code);
                 return c !== 0 ? c : naturalCompare(a.name, b.name);
             });
         }
@@ -1488,13 +1543,6 @@
         const tabBtn = e.target.closest(".nav-tab");
         if (tabBtn) { switchTab(tabBtn.dataset.tab); return; }
 
-        const profChip = e.target.closest("[data-profile-filter]");
-        if (profChip) {
-            selectedProfileFilter = profChip.dataset.profileFilter || "ALL";
-            renderCompositions();
-            return;
-        }
-
         const compSortBtn = e.target.closest(".comp-sort-btn");
         if (compSortBtn) {
             setCompSortMode(compSortBtn.dataset.compSort);
@@ -1538,7 +1586,13 @@
             toast("Сортування: " + actBtn.textContent.trim());
             return;
         }
-        if (act === "to-bct-orig") { pullEct("orig"); switchTab("bct"); }
+        if (act === "toggle-bct-formula") {
+            const box = document.getElementById("bctFormulaBox");
+            const isOpen = box.classList.toggle("open");
+            actBtn.classList.toggle("open", isOpen);
+            actBtn.setAttribute("aria-expanded", String(isOpen));
+        }
+        else if (act === "to-bct-orig") { pullEct("orig"); switchTab("bct"); }
         else if (act === "to-bct-repl") { pullEct("repl"); switchTab("bct"); }
         else if (act === "pull-orig") { pullEct("orig"); }
         else if (act === "pull-repl") { pullEct("repl"); }
@@ -1591,7 +1645,10 @@
     });
 
     document.addEventListener("change", function (e) {
-        if (e.target.classList.contains("preset-sel")) {
+        if (e.target.id === "compProfileSelect") {
+            selectedProfileFilter = e.target.value || "ALL";
+            renderCompositions();
+        } else if (e.target.classList.contains("preset-sel")) {
             if (e.target.value) {
                 const prefix = e.target.id.startsWith("orig") ? "orig" : "repl";
                 applyCompositionToSide(prefix, e.target.value);
@@ -1761,7 +1818,7 @@
     else if (VALID_SORTS.indexOf(savedSort) !== -1) sortMode = savedSort;
 
     const savedCompSort = readStore("gofro_comp_sort_v1");
-    if (["code_asc", "code_desc", "default"].indexOf(savedCompSort) !== -1) {
+    if (["code_asc", "code_desc"].indexOf(savedCompSort) !== -1) {
         compSortMode = savedCompSort;
     }
 
