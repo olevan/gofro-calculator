@@ -155,6 +155,22 @@
         .comp-actions {
             margin-top: 10px; display: flex; gap: 6px; flex-wrap: wrap;
         }
+        .filter-chips {
+            display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px;
+        }
+        .chip-btn {
+            border: 1px solid #cbd5e1; background: #f8fafc; color: #334155;
+            border-radius: 999px; padding: 6px 12px; font-size: 12px; font-weight: 700;
+            cursor: pointer;
+        }
+        .chip-btn.active {
+            background: #1e3a8a; color: #fff; border-color: #1e3a8a;
+        }
+        .formula-note {
+            margin-top: 10px; padding: 10px 12px; border-radius: 12px;
+            background: #f8fafc; border: 1px solid #e2e8f0; font-size: 11px; color: #475569;
+            line-height: 1.45;
+        }
     </style>
 </head>
 <body>
@@ -314,23 +330,27 @@
         <div class="card">
             <div class="card-head hero">
                 <span>Опір ящика стисненню (BCT)</span>
-                <span>Метод Маккі</span>
+                <span>Повний Маккі</span>
             </div>
             <div class="card-body" style="background:#0f172a; color:#fff;">
                 <div class="bct-boxes">
                     <div class="bct-box">
                         <div style="font-size:11px; color:#93c5fd;">Зусилля (Н)</div>
-                        <div class="bct-num" id="bctResultN">1 963 Н</div>
+                        <div class="bct-num" id="bctResultN">— Н</div>
                     </div>
                     <div class="bct-box" style="background:rgba(245,158,11,0.18);">
                         <div style="font-size:11px; color:#fcd34d;">Навантаження (кгс)</div>
-                        <div class="bct-num" style="color:#fbbf24;" id="bctResultKgf">200.2 кгс</div>
+                        <div class="bct-num" style="color:#fbbf24;" id="bctResultKgf">— кгс</div>
                     </div>
                 </div>
                 <div class="grid-3" style="margin-top:12px; text-align:center; font-size:12px;">
-                    <div><span style="color:#94a3b8; font-size:10px; display:block;">Зовн. довжина</span><strong id="bctExtL">396.0 мм</strong></div>
-                    <div><span style="color:#94a3b8; font-size:10px; display:block;">Зовн. ширина</span><strong id="bctExtW">185.0 мм</strong></div>
-                    <div><span style="color:#94a3b8; font-size:10px; display:block;">Периметр Z</span><strong id="bctPerimZ" style="color:#fbbf24;">1162.0 мм</strong></div>
+                    <div><span style="color:#94a3b8; font-size:10px; display:block;">Зовн. довжина</span><strong id="bctExtL">— мм</strong></div>
+                    <div><span style="color:#94a3b8; font-size:10px; display:block;">Зовн. ширина</span><strong id="bctExtW">— мм</strong></div>
+                    <div><span style="color:#94a3b8; font-size:10px; display:block;">Периметр Z</span><strong id="bctPerimZ" style="color:#fbbf24;">— мм</strong></div>
+                </div>
+                <div class="grid-2" style="margin-top:10px; text-align:center; font-size:11px; padding-top:10px; border-top:1px solid rgba(255,255,255,0.12);">
+                    <div><span style="color:#94a3b8; display:block;">Жорсткість √(Dx·Dy)</span><strong id="bctStiffGeom">— Н·мм</strong></div>
+                    <div><span style="color:#94a3b8; display:block;">Коефіцієнт H/Z</span><strong id="bctHzRatio">—</strong></div>
                 </div>
             </div>
         </div>
@@ -364,6 +384,21 @@
                         </div>
                     </div>
                     <input type="number" step="0.01" id="bctEct" value="4.9" class="bct-inp">
+                </div>
+
+                <div style="margin-top:12px; padding-top:12px; border-top:1px solid #e2e8f0;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
+                        <label style="margin:0;">Жорсткість при згині Dx, Dy (Н·мм, необов'язково)</label>
+                        <button type="button" class="btn btn-light" data-action="clear-stiff" style="padding:5px 10px; font-size:11px;">Авто з P та ECT</button>
+                    </div>
+                    <div class="grid-2">
+                        <div><label>Dx (Н·мм)</label><input type="number" step="1" id="bctDx" placeholder="Авто" class="bct-inp"></div>
+                        <div><label>Dy (Н·мм)</label><input type="number" step="1" id="bctDy" placeholder="Авто" class="bct-inp"></div>
+                    </div>
+                </div>
+
+                <div class="formula-note">
+                    <strong>Повна формула Маккі:</strong> $BCT = 2.028 \cdot ECT^{0.746} \cdot (\sqrt{D_x \cdot D_y})^{0.254} \cdot Z^{0.492}$ (де $ECT$ у кН/м, $Z$ та $P$ у мм). Якщо $D_x$ або $D_y$ не задано, оцінюється через $D \approx 66.1 \cdot ECT \cdot P^2$.
                 </div>
             </div>
         </div>
@@ -417,7 +452,22 @@
                     <input type="text" id="compSearchInput" placeholder="Пошук за кодом, найменуванням, складом або профілем...">
                     <button type="button" class="btn btn-blue" data-action="open-comp-add" style="white-space:nowrap;">+ Додати</button>
                 </div>
-                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+
+                <div style="margin-bottom:10px; padding-top:8px; border-top:1px solid #f1f5f9;">
+                    <label style="margin-bottom:4px;">Сортування по коду:</label>
+                    <div class="btn-row-3" style="padding:0; background:none;">
+                        <button type="button" class="btn btn-blue comp-sort-btn" data-comp-sort="code_asc" id="compSortCodeAsc">Код ↑ (А–Я / 0–9)</button>
+                        <button type="button" class="btn btn-light comp-sort-btn" data-comp-sort="code_desc" id="compSortCodeDesc">Код ↓ (Я–А / 9–0)</button>
+                        <button type="button" class="btn btn-light comp-sort-btn" data-comp-sort="default" id="compSortDefault">Початковий</button>
+                    </div>
+                </div>
+
+                <div style="margin-bottom:10px; padding-top:8px; border-top:1px solid #f1f5f9;">
+                    <label style="margin-bottom:2px;">Фільтрування за профілем:</label>
+                    <div id="compProfileFilters" class="filter-chips"></div>
+                </div>
+
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; padding-top:8px; border-top:1px solid #f1f5f9;">
                     <span style="font-size:11px; color:#64748b;">Склад формується з марок вкладки «База картонів».</span>
                     <button type="button" class="btn btn-rose" data-action="reset-comps">Скинути список (110)</button>
                 </div>
@@ -590,6 +640,8 @@
     let params = Object.assign({}, DEFAULT_PARAMS);
     const VALID_SORTS = ["default", "name_asc", "name_desc", "mass_asc", "mass_desc"];
     let sortMode = "default";
+    let compSortMode = "code_asc";
+    let selectedProfileFilter = "ALL";
     let lastRes = { orig: null, repl: null };
 
     function naturalCompare(a, b) {
@@ -683,7 +735,7 @@
         document.querySelectorAll(".nav-tab").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
         const titles = {
             price: "Розрахунок прайсу та підбір",
-            bct: "Опір стисненню (Метод Маккі)",
+            bct: "Опір стисненню (Повний Маккі)",
             db: "Довідник сировини та цін",
             comps: "Довідник кодів і складів композицій"
         };
@@ -860,19 +912,46 @@
         document.getElementById("btnReplEctVal").textContent = repl.ect.toFixed(2);
     }
 
+    // Повна формула Маккі: BCT = 2.028 * (ECT^0.746) * ((sqrt(Dx * Dy))^0.254) * (Z^0.492)
     function calcBct() {
-        const L = parseFloat(document.getElementById("bctL").value) || 0;
-        const W = parseFloat(document.getElementById("bctW").value) || 0;
-        const P = parseFloat(document.getElementById("bctP").value) || 0;
-        const ect = parseFloat(document.getElementById("bctEct").value) || 0;
+        const L = Math.max(0, parseFloat(document.getElementById("bctL").value) || 0);
+        const W = Math.max(0, parseFloat(document.getElementById("bctW").value) || 0);
+        const H = Math.max(0, parseFloat(document.getElementById("bctH").value) || 0);
+        const P = Math.max(0, parseFloat(document.getElementById("bctP").value) || 0);
+        const ect = Math.max(0, parseFloat(document.getElementById("bctEct").value) || 0);
+
         const extL = L + 2 * P;
         const extW = W + 2 * P;
         const Z = 2 * (extL + extW);
-        const bctN = 5.876 * ect * Math.sqrt(Math.max(0, P * Z));
+
+        const dxRaw = parseFloat(document.getElementById("bctDx").value);
+        const dyRaw = parseFloat(document.getElementById("bctDy").value);
+        const estStiff = Math.max(0, 66.1 * ect * P * P);
+        const Dx = (!isNaN(dxRaw) && dxRaw > 0) ? dxRaw : estStiff;
+        const Dy = (!isNaN(dyRaw) && dyRaw > 0) ? dyRaw : estStiff;
+        const stiffGeom = Math.sqrt(Math.max(0, Dx * Dy));
+
+        const bctN = (Z > 0 && ect > 0 && stiffGeom > 0)
+            ? 2.028 * Math.pow(ect, 0.746) * Math.pow(stiffGeom, 0.254) * Math.pow(Z, 0.492)
+            : 0;
         const bctKgf = bctN / 9.80665;
+        const hzRatio = Z > 0 ? (H / Z) : 0;
+
         document.getElementById("bctExtL").textContent = extL.toFixed(1) + " мм";
         document.getElementById("bctExtW").textContent = extW.toFixed(1) + " мм";
         document.getElementById("bctPerimZ").textContent = Z.toFixed(1) + " мм";
+        document.getElementById("bctStiffGeom").textContent = stiffGeom > 0 ? (Math.round(stiffGeom) + " Н·мм") : "— Н·мм";
+
+        const hzEl = document.getElementById("bctHzRatio");
+        if (Z > 0 && H > 0) {
+            const okRatio = hzRatio >= (1 / 7);
+            hzEl.textContent = hzRatio.toFixed(3) + (okRatio ? " (≥ 0.143)" : " (< 0.143!)");
+            hzEl.style.color = okRatio ? "#86efac" : "#fca5a5";
+        } else {
+            hzEl.textContent = "—";
+            hzEl.style.color = "#fff";
+        }
+
         document.getElementById("bctResultN").textContent = Math.round(bctN) + " Н";
         document.getElementById("bctResultKgf").textContent = bctKgf.toFixed(1) + " кгс";
     }
@@ -1005,1397 +1084,118 @@
         }
     }
 
-
     const DEFAULT_COMPOSITIONS = [
-        {
-                "id": "c_1",
-                "name": "П-33 КРАФТ",
-                "code": "5-3-902",
-                "composition": "КТ-Н-200/КТУ-112/КТУ-112/КТУ-120/КТ-Н-200",
-                "layers": [
-                        "КТ-Н-200",
-                        "КТУ-112",
-                        "КТУ-112",
-                        "КТУ-120",
-                        "КТ-Н-200"
-                ],
-                "profiles": "BC / EB / CC"
-        },
-        {
-                "id": "c_2",
-                "name": "П-34 КРАФТ",
-                "code": "5-4-907",
-                "composition": "КТ-Н-200/КТ-1-112/КТУ-150/КТУ-170/КТ-Н-200",
-                "layers": [
-                        "КТ-Н-200",
-                        "КТ-1-112",
-                        "КТУ-150",
-                        "КТУ-170",
-                        "КТ-Н-200"
-                ],
-                "profiles": "EB"
-        },
-        {
-                "id": "c_3",
-                "name": "П-34 КРАФТ",
-                "code": "5-4-908",
-                "composition": "КТ-Н-200/КТУ-112/КТУ-130/КТУ-150/КТ-Н-200",
-                "layers": [
-                        "КТ-Н-200",
-                        "КТУ-112",
-                        "КТУ-130",
-                        "КТУ-150",
-                        "КТ-Н-200"
-                ],
-                "profiles": "EB / BC"
-        },
-        {
-                "id": "c_4",
-                "name": "П-34 КРАФТ/ВП",
-                "code": "5-4-909",
-                "composition": "КТН-П-200/КТ-1-112/КТУ-150/КТУ-170/КТН-П-200",
-                "layers": [
-                        "КТН-П-200",
-                        "КТ-1-112",
-                        "КТУ-150",
-                        "КТУ-170",
-                        "КТН-П-200"
-                ],
-                "profiles": "EB"
-        },
-        {
-                "id": "c_5",
-                "name": "П-36 КРАФТ",
-                "code": "5-6-909",
-                "composition": "NPF-К-400/КТУ-150/КТ-1-230/КТУ-170/КТ-Н-420",
-                "layers": [
-                        "NPF-К-400",
-                        "КТУ-150",
-                        "КТ-1-230",
-                        "КТУ-170",
-                        "КТ-Н-420"
-                ],
-                "profiles": "CC"
-        },
-        {
-                "id": "c_6",
-                "name": "П-36 КРАФТ",
-                "code": "5-6-910",
-                "composition": "КТ-Н-420/КТУ-150/КТ-1-230/КТУ-150/КТ-Н-420",
-                "layers": [
-                        "КТ-Н-420",
-                        "КТУ-150",
-                        "КТ-1-230",
-                        "КТУ-150",
-                        "КТ-Н-420"
-                ],
-                "profiles": "CC"
-        },
-        {
-                "id": "c_7",
-                "name": "ПК-31 БІЛИЙ",
-                "code": "5-1-203",
-                "composition": "TLW-130/Б-1-90/Б-1-90/Б-1-100/КТУ-120",
-                "layers": [
-                        "TLW-130",
-                        "Б-1-90",
-                        "Б-1-90",
-                        "Б-1-100",
-                        "КТУ-120"
-                ],
-                "profiles": "BC / EB"
-        },
-        {
-                "id": "c_8",
-                "name": "ПК-31 БУРИЙ",
-                "code": "5-1-002",
-                "composition": "КТУ-112/Б-1-100/КТУ-112/Б-1-100/КТУ-112",
-                "layers": [
-                        "КТУ-112",
-                        "Б-1-100",
-                        "КТУ-112",
-                        "Б-1-100",
-                        "КТУ-112"
-                ],
-                "profiles": "BC / EB"
-        },
-        {
-                "id": "c_9",
-                "name": "ПК-31 БУРИЙ",
-                "code": "5-1-004",
-                "composition": "КТУ-112/Б-0-НК-80/Б-1-100/Б-1-90/КТУ-112",
-                "layers": [
-                        "КТУ-112",
-                        "Б-0-НК-80",
-                        "Б-1-100",
-                        "Б-1-90",
-                        "КТУ-112"
-                ],
-                "profiles": "BC / EB"
-        },
-        {
-                "id": "c_10",
-                "name": "ПК-32 БІЛИЙ",
-                "code": "5-2-207",
-                "composition": "TLW-150/Б-1-90/Б-1-100/КТУ-112/КТУ-120",
-                "layers": [
-                        "TLW-150",
-                        "Б-1-90",
-                        "Б-1-100",
-                        "КТУ-112",
-                        "КТУ-120"
-                ],
-                "profiles": "BC / EB"
-        },
-        {
-                "id": "c_11",
-                "name": "ПК-32 БУРИЙ",
-                "code": "5-2-009",
-                "composition": "КТУ-130/КТУ-112/Б-1-90/КТУ-112/КТУ-120",
-                "layers": [
-                        "КТУ-130",
-                        "КТУ-112",
-                        "Б-1-90",
-                        "КТУ-112",
-                        "КТУ-120"
-                ],
-                "profiles": "BC"
-        },
-        {
-                "id": "c_12",
-                "name": "ПК-32 БУРИЙ",
-                "code": "5-2-010",
-                "composition": "КТУ-130/Б-1-90/Б-1-90/Б-1-100/КТУ-150",
-                "layers": [
-                        "КТУ-130",
-                        "Б-1-90",
-                        "Б-1-90",
-                        "Б-1-100",
-                        "КТУ-150"
-                ],
-                "profiles": "BC / EB"
-        },
-        {
-                "id": "c_13",
-                "name": "ПК-32 БУРИЙ (ЕСТ>7.5)",
-                "code": "5-2-003",
-                "composition": "КТУ-150/Б-1-100/КТУ-112/КТУ-130/КТУ-190",
-                "layers": [
-                        "КТУ-150",
-                        "Б-1-100",
-                        "КТУ-112",
-                        "КТУ-130",
-                        "КТУ-190"
-                ],
-                "profiles": "BC / EB"
-        },
-        {
-                "id": "c_14",
-                "name": "ПК-32 КРАФТ/ФАРБ",
-                "code": "5-2-403",
-                "composition": "КТ-Н-140/Б-1-90/Б-1-100/КТУ-112/КТ-ВП-130",
-                "layers": [
-                        "КТ-Н-140",
-                        "Б-1-90",
-                        "Б-1-100",
-                        "КТУ-112",
-                        "КТ-ВП-130"
-                ],
-                "profiles": "BC / EB"
-        },
-        {
-                "id": "c_15",
-                "name": "ПК-32 КРЕЙД",
-                "code": "5-2-304",
-                "composition": "F-LUX-180/Б-1-100/Б-1-90/Б-1-100/КТУ-130",
-                "layers": [
-                        "F-LUX-180",
-                        "Б-1-100",
-                        "Б-1-90",
-                        "Б-1-100",
-                        "КТУ-130"
-                ],
-                "profiles": "EB / BC"
-        },
-        {
-                "id": "c_16",
-                "name": "ПК-33 БІЛИЙ",
-                "code": "5-3-205",
-                "composition": "TLW-190/КТУ-112/КТУ-120/КТУ-120/КТУ-190",
-                "layers": [
-                        "TLW-190",
-                        "КТУ-112",
-                        "КТУ-120",
-                        "КТУ-120",
-                        "КТУ-190"
-                ],
-                "profiles": "BC / EB"
-        },
-        {
-                "id": "c_17",
-                "name": "ПК-33 БУРИЙ",
-                "code": "5-3-003",
-                "composition": "КТУ-170/КТУ-112/КТУ-120/КТУ-130/КТУ-170",
-                "layers": [
-                        "КТУ-170",
-                        "КТУ-112",
-                        "КТУ-120",
-                        "КТУ-130",
-                        "КТУ-170"
-                ],
-                "profiles": "BC / EB"
-        },
-        {
-                "id": "c_18",
-                "name": "ПК-33 КРАФТ",
-                "code": "5-3-403",
-                "composition": "КТ-Н-200/КТУ-112/КТУ-120/КТУ-120/КТ-ВП-170",
-                "layers": [
-                        "КТ-Н-200",
-                        "КТУ-112",
-                        "КТУ-120",
-                        "КТУ-120",
-                        "КТ-ВП-170"
-                ],
-                "profiles": "BC / EB"
-        },
-        {
-                "id": "c_19",
-                "name": "ПК-33 КРЕЙДОВАНИЙ",
-                "code": "5-3-303",
-                "composition": "F-LUX-180/КТУ-112/КТУ-120/КТУ-130/КТУ-190",
-                "layers": [
-                        "F-LUX-180",
-                        "КТУ-112",
-                        "КТУ-120",
-                        "КТУ-130",
-                        "КТУ-190"
-                ],
-                "profiles": "BC / EB"
-        },
-        {
-                "id": "c_20",
-                "name": "ПК-33 ФАРБОВАНИЙ",
-                "code": "5-3-103",
-                "composition": "КТ-ВП-170/КТУ-112/КТУ-112/КТУ-120/КТ-ВП-170",
-                "layers": [
-                        "КТ-ВП-170",
-                        "КТУ-112",
-                        "КТУ-112",
-                        "КТУ-120",
-                        "КТ-ВП-170"
-                ],
-                "profiles": "BC / EB"
-        },
-        {
-                "id": "c_21",
-                "name": "ПК-34 БІЛИЙ",
-                "code": "5-4-205",
-                "composition": "TLW-190/КТУ-120/КТУ-170/КТУ-150/КТ-1-230",
-                "layers": [
-                        "TLW-190",
-                        "КТУ-120",
-                        "КТУ-170",
-                        "КТУ-150",
-                        "КТ-1-230"
-                ],
-                "profiles": "BC / EB"
-        },
-        {
-                "id": "c_22",
-                "name": "ПК-34 БІЛИЙ (крафт низ)",
-                "code": "5-4-204",
-                "composition": "TLW-190/КТУ-120/КТУ-130/КТУ-130/КТ-Н-200",
-                "layers": [
-                        "TLW-190",
-                        "КТУ-120",
-                        "КТУ-130",
-                        "КТУ-130",
-                        "КТ-Н-200"
-                ],
-                "profiles": "BC / EB"
-        },
-        {
-                "id": "c_23",
-                "name": "ПК-34 БУРИЙ",
-                "code": "5-4-006",
-                "composition": "КТУ-190/КТУ-112/КТУ-150/КТУ-150/КТ-1-255",
-                "layers": [
-                        "КТУ-190",
-                        "КТУ-112",
-                        "КТУ-150",
-                        "КТУ-150",
-                        "КТ-1-255"
-                ],
-                "profiles": "EB / BC"
-        },
-        {
-                "id": "c_24",
-                "name": "ПК-34 КРАФТ",
-                "code": "5-4-005",
-                "composition": "КТУ-170/КТУ-130/КТУ-170/КТУ-150/КТУ-190",
-                "layers": [
-                        "КТУ-170",
-                        "КТУ-130",
-                        "КТУ-170",
-                        "КТУ-150",
-                        "КТУ-190"
-                ],
-                "profiles": "BC / EB"
-        },
-        {
-                "id": "c_25",
-                "name": "ПК-34 КРАФТ",
-                "code": "5-4-405",
-                "composition": "КТ-Н-200/КТУ-112/КТУ-130/КТУ-150/КТ-1-255",
-                "layers": [
-                        "КТ-Н-200",
-                        "КТУ-112",
-                        "КТУ-130",
-                        "КТУ-150",
-                        "КТ-1-255"
-                ],
-                "profiles": "BC / EB"
-        },
-        {
-                "id": "c_26",
-                "name": "ПК-34 КРАФТ/ВП",
-                "code": "5-4-404",
-                "composition": "КТ-Н-200/КТУ-112/КТУ-130/КТУ-150/КТ-ВП-190",
-                "layers": [
-                        "КТ-Н-200",
-                        "КТУ-112",
-                        "КТУ-130",
-                        "КТУ-150",
-                        "КТ-ВП-190"
-                ],
-                "profiles": "BC / EB"
-        },
-        {
-                "id": "c_27",
-                "name": "ПК-34 КРЕЙД",
-                "code": "5-4-305",
-                "composition": "F-LUX-180/КТУ-112/КТУ-170/КТУ-150/КТ-ВП-190",
-                "layers": [
-                        "F-LUX-180",
-                        "КТУ-112",
-                        "КТУ-170",
-                        "КТУ-150",
-                        "КТ-ВП-190"
-                ],
-                "profiles": "BC / EB"
-        },
-        {
-                "id": "c_28",
-                "name": "ПК-34 КРЕЙДОВАНИЙ",
-                "code": "5-4-306",
-                "composition": "F-LUX-180/КТУ-112/КТУ-170/КТУ-150/КТ-1-255",
-                "layers": [
-                        "F-LUX-180",
-                        "КТУ-112",
-                        "КТУ-170",
-                        "КТУ-150",
-                        "КТ-1-255"
-                ],
-                "profiles": "BC / EB"
-        },
-        {
-                "id": "c_29",
-                "name": "ПК-34 КРЕЙДОВАНИЙ",
-                "code": "5-4-307",
-                "composition": "F-LUX-180/КТУ-120/КТУ-170/КТУ-150/КТ-Н-200",
-                "layers": [
-                        "F-LUX-180",
-                        "КТУ-120",
-                        "КТУ-170",
-                        "КТУ-150",
-                        "КТ-Н-200"
-                ],
-                "profiles": "BC / EB"
-        },
-        {
-                "id": "c_30",
-                "name": "ПК-35 БІЛИЙ",
-                "code": "5-5-202",
-                "composition": "TLW-190/КТУ-130/КТ-1-255/КТУ-190/КТ-1-255",
-                "layers": [
-                        "TLW-190",
-                        "КТУ-130",
-                        "КТ-1-255",
-                        "КТУ-190",
-                        "КТ-1-255"
-                ],
-                "profiles": "BC / EB"
-        },
-        {
-                "id": "c_31",
-                "name": "ПК-35 КРАФТ",
-                "code": "5-5-409",
-                "composition": "КТ-Н-200/КТУ-112/КТУ-190/КТУ-150/КТ-1-255",
-                "layers": [
-                        "КТ-Н-200",
-                        "КТУ-112",
-                        "КТУ-190",
-                        "КТУ-150",
-                        "КТ-1-255"
-                ],
-                "profiles": "BC / EB"
-        },
-        {
-                "id": "c_32",
-                "name": "ПК-35 КРАФТ (ОКТАБІН)",
-                "code": "5-5-408",
-                "composition": "NPF-К-400/КТУ-130/КТУ-120/КТУ-130/КТУ-190",
-                "layers": [
-                        "NPF-К-400",
-                        "КТУ-130",
-                        "КТУ-120",
-                        "КТУ-130",
-                        "КТУ-190"
-                ],
-                "profiles": "BC / CC"
-        },
-        {
-                "id": "c_33",
-                "name": "ПК-35 КРАФТ/ВП",
-                "code": "5-5-405",
-                "composition": "КТН-П-200/КТУ-120/КТ-1-255/КТУ-170/КТН-П-200",
-                "layers": [
-                        "КТН-П-200",
-                        "КТУ-120",
-                        "КТ-1-255",
-                        "КТУ-170",
-                        "КТН-П-200"
-                ],
-                "profiles": "EB"
-        },
-        {
-                "id": "c_34",
-                "name": "ПК-35 КРЕЙД/КРАФТ (НИЗ)",
-                "code": "5-5-303",
-                "composition": "F-LUX-180/КТУ-120/КТ-1-230/КТУ-170/КТ-Н-200",
-                "layers": [
-                        "F-LUX-180",
-                        "КТУ-120",
-                        "КТ-1-230",
-                        "КТУ-170",
-                        "КТ-Н-200"
-                ],
-                "profiles": "EB"
-        },
-        {
-                "id": "c_35",
-                "name": "Т-21 КРАФТ",
-                "code": "3-1-903",
-                "composition": "КТ-Н-140/Б-1-90/КТУ-120",
-                "layers": [
-                        "КТ-Н-140",
-                        "Б-1-90",
-                        "КТУ-120"
-                ],
-                "profiles": "E / B"
-        },
-        {
-                "id": "c_36",
-                "name": "Т-22 КРАФТ",
-                "code": "3-2-906",
-                "composition": "КТ-Н-140/Б-0-НК-80/КТ-Н-200",
-                "layers": [
-                        "КТ-Н-140",
-                        "Б-0-НК-80",
-                        "КТ-Н-200"
-                ],
-                "profiles": "B / E"
-        },
-        {
-                "id": "c_37",
-                "name": "Т-22 КРАФТ",
-                "code": "3-2-908",
-                "composition": "КТ-Н-140/Б-1-90/КТ-Н-140",
-                "layers": [
-                        "КТ-Н-140",
-                        "Б-1-90",
-                        "КТ-Н-140"
-                ],
-                "profiles": "E / B"
-        },
-        {
-                "id": "c_38",
-                "name": "Т-23 КРАФТ",
-                "code": "3-3-901",
-                "composition": "КТ-Н-200/КТУ-112/КТ-Н-200",
-                "layers": [
-                        "КТ-Н-200",
-                        "КТУ-112",
-                        "КТ-Н-200"
-                ],
-                "profiles": "E / B"
-        },
-        {
-                "id": "c_39",
-                "name": "Т-26 КРАФТ",
-                "code": "3-6-904",
-                "composition": "КТ-Н-200/КТУ-170/КТ-Н-200",
-                "layers": [
-                        "КТ-Н-200",
-                        "КТУ-170",
-                        "КТ-Н-200"
-                ],
-                "profiles": "C / B"
-        },
-        {
-                "id": "c_40",
-                "name": "ТК-20 БУРИЙ",
-                "code": "3-0-001",
-                "composition": "Б-1-90/Б-1-90/Б-1-90",
-                "layers": [
-                        "Б-1-90",
-                        "Б-1-90",
-                        "Б-1-90"
-                ],
-                "profiles": "E / B / C"
-        },
-        {
-                "id": "c_41",
-                "name": "ТК-20 БУРИЙ",
-                "code": "3-0-002",
-                "composition": "Б-0-НК-80/Б-0-НК-80/Б-0-НК-80",
-                "layers": [
-                        "Б-0-НК-80",
-                        "Б-0-НК-80",
-                        "Б-0-НК-80"
-                ],
-                "profiles": "E / C / B"
-        },
-        {
-                "id": "c_42",
-                "name": "ТК-21 БІЛИЙ",
-                "code": "3-1-201",
-                "composition": "TLW-130/Б-1-90/Б-1-100",
-                "layers": [
-                        "TLW-130",
-                        "Б-1-90",
-                        "Б-1-100"
-                ],
-                "profiles": "E / B"
-        },
-        {
-                "id": "c_43",
-                "name": "ТК-21 БУРИЙ",
-                "code": "3-1-002",
-                "composition": "КТУ-112/Б-0-НК-80/Б-1-100",
-                "layers": [
-                        "КТУ-112",
-                        "Б-0-НК-80",
-                        "Б-1-100"
-                ],
-                "profiles": "E"
-        },
-        {
-                "id": "c_44",
-                "name": "ТК-21 БУРИЙ",
-                "code": "3-1-003",
-                "composition": "Б-1-100/Б-1-90/Б-1-100",
-                "layers": [
-                        "Б-1-100",
-                        "Б-1-90",
-                        "Б-1-100"
-                ],
-                "profiles": "C / B"
-        },
-        {
-                "id": "c_45",
-                "name": "ТК-21 ФАРБ",
-                "code": "3-1-102",
-                "composition": "КТ-ВП-130/Б-0-НК-80/Б-1-100",
-                "layers": [
-                        "КТ-ВП-130",
-                        "Б-0-НК-80",
-                        "Б-1-100"
-                ],
-                "profiles": "E"
-        },
-        {
-                "id": "c_46",
-                "name": "ТК-22 БІЛИЙ",
-                "code": "3-2-205",
-                "composition": "TLW-130/Б-1-90/КТУ-112",
-                "layers": [
-                        "TLW-130",
-                        "Б-1-90",
-                        "КТУ-112"
-                ],
-                "profiles": "E / C / B"
-        },
-        {
-                "id": "c_47",
-                "name": "ТК-22 БУРИЙ",
-                "code": "3-2-008",
-                "composition": "КТУ-120/Б-1-90/КТУ-120",
-                "layers": [
-                        "КТУ-120",
-                        "Б-1-90",
-                        "КТУ-120"
-                ],
-                "profiles": "E"
-        },
-        {
-                "id": "c_48",
-                "name": "ТК-22 БУРИЙ",
-                "code": "3-2-010",
-                "composition": "КТУ-112/Б-1-100/КТУ-112",
-                "layers": [
-                        "КТУ-112",
-                        "Б-1-100",
-                        "КТУ-112"
-                ],
-                "profiles": "B"
-        },
-        {
-                "id": "c_49",
-                "name": "ТК-22 БУРИЙ",
-                "code": "3-2-012",
-                "composition": "Б-1-100/КТУ-112/КТУ-112",
-                "layers": [
-                        "Б-1-100",
-                        "КТУ-112",
-                        "КТУ-112"
-                ],
-                "profiles": "C"
-        },
-        {
-                "id": "c_50",
-                "name": "ТК-22 БУРИЙ/(ВП низ)",
-                "code": "3-2-006",
-                "composition": "КТУ-120/Б-1-100/КТ-ВП-130",
-                "layers": [
-                        "КТУ-120",
-                        "Б-1-100",
-                        "КТ-ВП-130"
-                ],
-                "profiles": "E / B"
-        },
-        {
-                "id": "c_51",
-                "name": "ТК-22 ФАРБ",
-                "code": "3-2-106",
-                "composition": "КТ-ВП-130/Б-1-100/КТУ-120",
-                "layers": [
-                        "КТ-ВП-130",
-                        "Б-1-100",
-                        "КТУ-120"
-                ],
-                "profiles": "E / C / B"
-        },
-        {
-                "id": "c_52",
-                "name": "ТК-23 БІЛИЙ",
-                "code": "3-3-206",
-                "composition": "TLW-130/КТУ-112/КТУ-130",
-                "layers": [
-                        "TLW-130",
-                        "КТУ-112",
-                        "КТУ-130"
-                ],
-                "profiles": "E / B / C"
-        },
-        {
-                "id": "c_53",
-                "name": "ТК-23 БІЛО/БІЛИЙ",
-                "code": "3-3-601",
-                "composition": "TLW-130/КТУ-112/TLW-130",
-                "layers": [
-                        "TLW-130",
-                        "КТУ-112",
-                        "TLW-130"
-                ],
-                "profiles": "E / B / C"
-        },
-        {
-                "id": "c_54",
-                "name": "ТК-23 БУРИЙ",
-                "code": "3-3-009",
-                "composition": "КТУ-130/Б-1-100/КТУ-120",
-                "layers": [
-                        "КТУ-130",
-                        "Б-1-100",
-                        "КТУ-120"
-                ],
-                "profiles": "E"
-        },
-        {
-                "id": "c_55",
-                "name": "ТК-23 БУРИЙ",
-                "code": "3-3-010",
-                "composition": "КТУ-120/КТУ-112/КТУ-130",
-                "layers": [
-                        "КТУ-120",
-                        "КТУ-112",
-                        "КТУ-130"
-                ],
-                "profiles": "C / B"
-        },
-        {
-                "id": "c_56",
-                "name": "ТК-23 КРАФТ/ФАРБ",
-                "code": "3-3-403",
-                "composition": "КТ-Н-140/КТУ-112/КТ-ВП-130",
-                "layers": [
-                        "КТ-Н-140",
-                        "КТУ-112",
-                        "КТ-ВП-130"
-                ],
-                "profiles": "E / C / B"
-        },
-        {
-                "id": "c_57",
-                "name": "ТК-23 КРЕЙД",
-                "code": "3-3-309",
-                "composition": "F-LUX-180/Б-1-100/КТУ-120",
-                "layers": [
-                        "F-LUX-180",
-                        "Б-1-100",
-                        "КТУ-120"
-                ],
-                "profiles": "E / B"
-        },
-        {
-                "id": "c_58",
-                "name": "ТК-23 КРЕЙД",
-                "code": "3-3-310",
-                "composition": "MM-X-140/КТУ-112/КТУ-120",
-                "layers": [
-                        "MM-X-140",
-                        "КТУ-112",
-                        "КТУ-120"
-                ],
-                "profiles": "E / B"
-        },
-        {
-                "id": "c_59",
-                "name": "ТК-23 КРЕЙД/БІЛИЙ",
-                "code": "3-3-308",
-                "composition": "F-LUX-180/Б-1-90/TLW-130",
-                "layers": [
-                        "F-LUX-180",
-                        "Б-1-90",
-                        "TLW-130"
-                ],
-                "profiles": "E"
-        },
-        {
-                "id": "c_60",
-                "name": "ТК-23 КРЕЙД/КРЕЙД",
-                "code": "3-3-311",
-                "composition": "F-LUX-180/Б-1-90/F-LUX-180",
-                "layers": [
-                        "F-LUX-180",
-                        "Б-1-90",
-                        "F-LUX-180"
-                ],
-                "profiles": "E"
-        },
-        {
-                "id": "c_61",
-                "name": "ТК-23 ФАРБ",
-                "code": "3-3-108",
-                "composition": "КТ-ВП-130/КТУ-112/КТУ-130",
-                "layers": [
-                        "КТ-ВП-130",
-                        "КТУ-112",
-                        "КТУ-130"
-                ],
-                "profiles": "C / B"
-        },
-        {
-                "id": "c_62",
-                "name": "ТК-23 ФАРБ",
-                "code": "3-3-109",
-                "composition": "КТ-ВП-130/Б-1-100/КТУ-150",
-                "layers": [
-                        "КТ-ВП-130",
-                        "Б-1-100",
-                        "КТУ-150"
-                ],
-                "profiles": "E"
-        },
-        {
-                "id": "c_63",
-                "name": "ТК-23 ФАРБОВАНИЙ (ВП/ВП)",
-                "code": "3-3-105",
-                "composition": "КТ-ВП-130/КТУ-112/КТ-ВП-130",
-                "layers": [
-                        "КТ-ВП-130",
-                        "КТУ-112",
-                        "КТ-ВП-130"
-                ],
-                "profiles": "B"
-        },
-        {
-                "id": "c_64",
-                "name": "ТК-23 ФАРБОВАНИЙ (ВП/ВП)",
-                "code": "3-3-111",
-                "composition": "КТ-ВП-130/Б-1-100/КТ-ВП-130",
-                "layers": [
-                        "КТ-ВП-130",
-                        "Б-1-100",
-                        "КТ-ВП-130"
-                ],
-                "profiles": "E"
-        },
-        {
-                "id": "c_65",
-                "name": "ТК-24 БІЛИЙ",
-                "code": "3-4-209",
-                "composition": "TLW-150/КТУ-112/КТУ-150",
-                "layers": [
-                        "TLW-150",
-                        "КТУ-112",
-                        "КТУ-150"
-                ],
-                "profiles": "C / B / E"
-        },
-        {
-                "id": "c_66",
-                "name": "ТК-24 БІЛИЙ  (ВП)",
-                "code": "3-4-210",
-                "composition": "TLW-190/КТ-ВП-130/КТ-ВП-170",
-                "layers": [
-                        "TLW-190",
-                        "КТ-ВП-130",
-                        "КТ-ВП-170"
-                ],
-                "profiles": "B / C / E"
-        },
-        {
-                "id": "c_67",
-                "name": "ТК-24 БІЛО/БІЛИЙ",
-                "code": "3-4-603",
-                "composition": "TLW-190/КТУ-120/TLW-130",
-                "layers": [
-                        "TLW-190",
-                        "КТУ-120",
-                        "TLW-130"
-                ],
-                "profiles": "C / B"
-        },
-        {
-                "id": "c_68",
-                "name": "ТК-24 БІЛО/БІЛИЙ",
-                "code": "3-4-604",
-                "composition": "TLW-150/КТУ-120/TLW-150",
-                "layers": [
-                        "TLW-150",
-                        "КТУ-120",
-                        "TLW-150"
-                ],
-                "profiles": "E"
-        },
-        {
-                "id": "c_69",
-                "name": "ТК-24 БУРИЙ",
-                "code": "3-4-010",
-                "composition": "КТУ-150/КТУ-112/КТУ-150",
-                "layers": [
-                        "КТУ-150",
-                        "КТУ-112",
-                        "КТУ-150"
-                ],
-                "profiles": "E / B / C"
-        },
-        {
-                "id": "c_70",
-                "name": "ТК-24 БУРИЙ",
-                "code": "3-4-011",
-                "composition": "КТУ-130/КТУ-130/КТУ-130",
-                "layers": [
-                        "КТУ-130",
-                        "КТУ-130",
-                        "КТУ-130"
-                ],
-                "profiles": "C / B"
-        },
-        {
-                "id": "c_71",
-                "name": "ТК-24 КРАФТ",
-                "code": "3-4-404",
-                "composition": "КТ-Н-140/КТУ-120/КТ-Н-140",
-                "layers": [
-                        "КТ-Н-140",
-                        "КТУ-120",
-                        "КТ-Н-140"
-                ],
-                "profiles": "E / C / B"
-        },
-        {
-                "id": "c_72",
-                "name": "ТК-24 КРАФТ",
-                "code": "3-4-405",
-                "composition": "КТ-Н-140/КТУ-120/КТУ-170",
-                "layers": [
-                        "КТ-Н-140",
-                        "КТУ-120",
-                        "КТУ-170"
-                ],
-                "profiles": "C / B / E"
-        },
-        {
-                "id": "c_73",
-                "name": "ТК-24 КРАФТ/БІЛИЙ",
-                "code": "3-4-406",
-                "composition": "КТ-Н-140/Б-1-100/TLW-190",
-                "layers": [
-                        "КТ-Н-140",
-                        "Б-1-100",
-                        "TLW-190"
-                ],
-                "profiles": "E / B"
-        },
-        {
-                "id": "c_74",
-                "name": "ТК-24 КРЕЙД",
-                "code": "3-4-310",
-                "composition": "F-LUX-180/КТУ-120/КТУ-130",
-                "layers": [
-                        "F-LUX-180",
-                        "КТУ-120",
-                        "КТУ-130"
-                ],
-                "profiles": "B"
-        },
-        {
-                "id": "c_75",
-                "name": "ТК-24 КРЕЙД",
-                "code": "3-4-312",
-                "composition": "F-LUX-180/КТУ-112/КТУ-150",
-                "layers": [
-                        "F-LUX-180",
-                        "КТУ-112",
-                        "КТУ-150"
-                ],
-                "profiles": "E"
-        },
-        {
-                "id": "c_76",
-                "name": "ТК-24 КРЕЙД (ВП)",
-                "code": "3-4-305",
-                "composition": "F-LUX-180/КТ-ВП-130/КТ-ВП-170",
-                "layers": [
-                        "F-LUX-180",
-                        "КТ-ВП-130",
-                        "КТ-ВП-170"
-                ],
-                "profiles": "E / B"
-        },
-        {
-                "id": "c_77",
-                "name": "ТК-24 КРЕЙД/БІЛИЙ",
-                "code": "3-4-311",
-                "composition": "F-LUX-180/КТУ-120/TLW-150",
-                "layers": [
-                        "F-LUX-180",
-                        "КТУ-120",
-                        "TLW-150"
-                ],
-                "profiles": "E / B"
-        },
-        {
-                "id": "c_78",
-                "name": "ТК-24 ФАРБ",
-                "code": "3-4-110",
-                "composition": "КТ-ВП-130/КТУ-120/КТУ-150",
-                "layers": [
-                        "КТ-ВП-130",
-                        "КТУ-120",
-                        "КТУ-150"
-                ],
-                "profiles": "C / B"
-        },
-        {
-                "id": "c_79",
-                "name": "ТК-24 ФАРБОВАНИЙ",
-                "code": "3-4-108",
-                "composition": "КТ-ВП-130/КТУ-112/КТУ-170",
-                "layers": [
-                        "КТ-ВП-130",
-                        "КТУ-112",
-                        "КТУ-170"
-                ],
-                "profiles": "E"
-        },
-        {
-                "id": "c_80",
-                "name": "ТК-24 ФАРБОВАНИЙ (ВП/ВП)",
-                "code": "3-4-111",
-                "composition": "КТ-ВП-130/КТУ-120/КТ-ВП-170",
-                "layers": [
-                        "КТ-ВП-130",
-                        "КТУ-120",
-                        "КТ-ВП-170"
-                ],
-                "profiles": "E"
-        },
-        {
-                "id": "c_81",
-                "name": "ТК-25 БІЛИЙ",
-                "code": "3-5-209",
-                "composition": "TLW-190/КТУ-112/КТУ-190",
-                "layers": [
-                        "TLW-190",
-                        "КТУ-112",
-                        "КТУ-190"
-                ],
-                "profiles": "C / B / E"
-        },
-        {
-                "id": "c_82",
-                "name": "ТК-25 БІЛИЙ",
-                "code": "3-5-211",
-                "composition": "TLW-190/КТУ-120/КТУ-170",
-                "layers": [
-                        "TLW-190",
-                        "КТУ-120",
-                        "КТУ-170"
-                ],
-                "profiles": "C / B"
-        },
-        {
-                "id": "c_83",
-                "name": "ТК-25 БІЛИЙ (ВП)",
-                "code": "3-5-210",
-                "composition": "TLW-190/КТ-ВП-170/КТ-ВП-170",
-                "layers": [
-                        "TLW-190",
-                        "КТ-ВП-170",
-                        "КТ-ВП-170"
-                ],
-                "profiles": "E / B / C"
-        },
-        {
-                "id": "c_84",
-                "name": "ТК-25 БІЛО/БІЛИЙ",
-                "code": "3-5-602",
-                "composition": "TLW-190/КТУ-120/TLW-190",
-                "layers": [
-                        "TLW-190",
-                        "КТУ-120",
-                        "TLW-190"
-                ],
-                "profiles": "E / C / B"
-        },
-        {
-                "id": "c_85",
-                "name": "ТК-25 БУРИЙ",
-                "code": "3-5-010",
-                "composition": "КТУ-170/КТУ-120/КТУ-170",
-                "layers": [
-                        "КТУ-170",
-                        "КТУ-120",
-                        "КТУ-170"
-                ],
-                "profiles": "C / E / B"
-        },
-        {
-                "id": "c_86",
-                "name": "ТК-25 бурий ВП/ВП",
-                "code": "3-5-103",
-                "composition": "КТ-ВП-170/КТУ-130/КТ-ВП-190",
-                "layers": [
-                        "КТ-ВП-170",
-                        "КТУ-130",
-                        "КТ-ВП-190"
-                ],
-                "profiles": "E / B / C"
-        },
-        {
-                "id": "c_87",
-                "name": "ТК-25 КРАФТ / ВП",
-                "code": "3-5-404",
-                "composition": "КТ-Н-140/КТ-ВП-130/КТ-ВП-190",
-                "layers": [
-                        "КТ-Н-140",
-                        "КТ-ВП-130",
-                        "КТ-ВП-190"
-                ],
-                "profiles": "B / C"
-        },
-        {
-                "id": "c_88",
-                "name": "ТК-25 КРЕЙД/БІЛИЙ",
-                "code": "3-5-309",
-                "composition": "F-LUX-180/КТУ-112/TLW-190",
-                "layers": [
-                        "F-LUX-180",
-                        "КТУ-112",
-                        "TLW-190"
-                ],
-                "profiles": "E"
-        },
-        {
-                "id": "c_89",
-                "name": "ТК-25 КРЕЙД/БІЛИЙ",
-                "code": "3-5-311",
-                "composition": "F-LUX-180/КТУ-130/TLW-190",
-                "layers": [
-                        "F-LUX-180",
-                        "КТУ-130",
-                        "TLW-190"
-                ],
-                "profiles": "B"
-        },
-        {
-                "id": "c_90",
-                "name": "ТК-25 КРЕЙД/КРАФТ",
-                "code": "3-5-306",
-                "composition": "F-LUX-180/КТУ-120/КТ-Н-200",
-                "layers": [
-                        "F-LUX-180",
-                        "КТУ-120",
-                        "КТ-Н-200"
-                ],
-                "profiles": "E / B"
-        },
-        {
-                "id": "c_91",
-                "name": "ТК-25 КРЕЙДОВАНИЙ",
-                "code": "3-5-310",
-                "composition": "F-LUX-180/КТУ-120/КТУ-190",
-                "layers": [
-                        "F-LUX-180",
-                        "КТУ-120",
-                        "КТУ-190"
-                ],
-                "profiles": "E / B"
-        },
-        {
-                "id": "c_92",
-                "name": "ТК-25 ФАРБОВАНИЙ",
-                "code": "3-5-104",
-                "composition": "КТ-ВП-190/КТУ-130/КТУ-190",
-                "layers": [
-                        "КТ-ВП-190",
-                        "КТУ-130",
-                        "КТУ-190"
-                ],
-                "profiles": "E / B / C"
-        },
-        {
-                "id": "c_93",
-                "name": "ТК-26 БІЛИЙ",
-                "code": "3-6-203",
-                "composition": "TLW-190/КТУ-120/КТ-1-230",
-                "layers": [
-                        "TLW-190",
-                        "КТУ-120",
-                        "КТ-1-230"
-                ],
-                "profiles": "E / B / C"
-        },
-        {
-                "id": "c_94",
-                "name": "ТК-26 Біло-Білий",
-                "code": "3-6-600",
-                "composition": "TLW-190/КТУ-130/TLW-190",
-                "layers": [
-                        "TLW-190",
-                        "КТУ-130",
-                        "TLW-190"
-                ],
-                "profiles": "B"
-        },
-        {
-                "id": "c_95",
-                "name": "ТК-26 БУРИЙ",
-                "code": "3-6-006",
-                "composition": "КТ-1-230/КТУ-120/КТУ-190",
-                "layers": [
-                        "КТ-1-230",
-                        "КТУ-120",
-                        "КТУ-190"
-                ],
-                "profiles": "E"
-        },
-        {
-                "id": "c_96",
-                "name": "ТК-26 БУРИЙ",
-                "code": "3-6-007",
-                "composition": "КТ-1-230/КТУ-130/КТУ-190",
-                "layers": [
-                        "КТ-1-230",
-                        "КТУ-130",
-                        "КТУ-190"
-                ],
-                "profiles": "B"
-        },
-        {
-                "id": "c_97",
-                "name": "ТК-26 БУРИЙ",
-                "code": "3-6-008",
-                "composition": "КТ-1-230/КТУ-150/КТУ-190",
-                "layers": [
-                        "КТ-1-230",
-                        "КТУ-150",
-                        "КТУ-190"
-                ],
-                "profiles": "C"
-        },
-        {
-                "id": "c_98",
-                "name": "ТК-26 БУРИЙ (ВП флют)",
-                "code": "3-6-004",
-                "composition": "КТ-1-230/КТ-ВП-130/КТУ-190",
-                "layers": [
-                        "КТ-1-230",
-                        "КТ-ВП-130",
-                        "КТУ-190"
-                ],
-                "profiles": "C / B"
-        },
-        {
-                "id": "c_99",
-                "name": "ТК-26 БУРИЙ (ВП)",
-                "code": "3-6-103",
-                "composition": "КТ-ВП-190/КТ-ВП-170/КТ-ВП-190",
-                "layers": [
-                        "КТ-ВП-190",
-                        "КТ-ВП-170",
-                        "КТ-ВП-190"
-                ],
-                "profiles": "B / C"
-        },
-        {
-                "id": "c_100",
-                "name": "ТК-26 БУРО/КРЕЙД",
-                "code": "3-6-802",
-                "composition": "КТ-1-255/КТУ-150/F-LUX-180",
-                "layers": [
-                        "КТ-1-255",
-                        "КТУ-150",
-                        "F-LUX-180"
-                ],
-                "profiles": "B / C"
-        },
-        {
-                "id": "c_101",
-                "name": "ТК-26 КРАФТ",
-                "code": "3-6-404",
-                "composition": "КТ-Н-200/КТУ-120/КТ-Н-200",
-                "layers": [
-                        "КТ-Н-200",
-                        "КТУ-120",
-                        "КТ-Н-200"
-                ],
-                "profiles": "E / C / B"
-        },
-        {
-                "id": "c_102",
-                "name": "ТК-26 КРАФТ",
-                "code": "3-6-405",
-                "composition": "КТ-Н-200/КТУ-130/КТУ-190",
-                "layers": [
-                        "КТ-Н-200",
-                        "КТУ-130",
-                        "КТУ-190"
-                ],
-                "profiles": "B / C"
-        },
-        {
-                "id": "c_103",
-                "name": "ТК-26 КРЕЙД",
-                "code": "3-6-305",
-                "composition": "F-LUX-180/КТУ-150/КТУ-190",
-                "layers": [
-                        "F-LUX-180",
-                        "КТУ-150",
-                        "КТУ-190"
-                ],
-                "profiles": "B"
-        },
-        {
-                "id": "c_104",
-                "name": "ТК-26 крейд/білий",
-                "code": "3-6-308",
-                "composition": "F-LUX-180/КТУ-150/TLW-190",
-                "layers": [
-                        "F-LUX-180",
-                        "КТУ-150",
-                        "TLW-190"
-                ],
-                "profiles": "B"
-        },
-        {
-                "id": "c_105",
-                "name": "ТК-26 КРЕЙДОВАНИЙ",
-                "code": "3-6-309",
-                "composition": "F-LUX-180/КТУ-120/КТ-1-255",
-                "layers": [
-                        "F-LUX-180",
-                        "КТУ-120",
-                        "КТ-1-255"
-                ],
-                "profiles": "E"
-        },
-        {
-                "id": "c_106",
-                "name": "ТК-27 БІЛИЙ",
-                "code": "3-7-204",
-                "composition": "TLW-190/КТУ-150/КТ-1-230",
-                "layers": [
-                        "TLW-190",
-                        "КТУ-150",
-                        "КТ-1-230"
-                ],
-                "profiles": "C / B"
-        },
-        {
-                "id": "c_107",
-                "name": "ТК-27 БІЛИЙ",
-                "code": "3-7-205",
-                "composition": "TLW-190/КТУ-130/КТ-1-255",
-                "layers": [
-                        "TLW-190",
-                        "КТУ-130",
-                        "КТ-1-255"
-                ],
-                "profiles": "E"
-        },
-        {
-                "id": "c_108",
-                "name": "ТК-27 БУРИЙ",
-                "code": "3-7-006",
-                "composition": "КТ-1-230/КТУ-130/КТ-1-230",
-                "layers": [
-                        "КТ-1-230",
-                        "КТУ-130",
-                        "КТ-1-230"
-                ],
-                "profiles": "B / C"
-        },
-        {
-                "id": "c_109",
-                "name": "ТК-27 БУРИЙ",
-                "code": "3-7-008",
-                "composition": "КТ-1-230/КТУ-150/КТ-1-230",
-                "layers": [
-                        "КТ-1-230",
-                        "КТУ-150",
-                        "КТ-1-230"
-                ],
-                "profiles": "C"
-        },
-        {
-                "id": "c_110",
-                "name": "ТК-27 КРЕЙД",
-                "code": "3-7-304",
-                "composition": "F-LUX-180/КТУ-150/КТ-1-255",
-                "layers": [
-                        "F-LUX-180",
-                        "КТУ-150",
-                        "КТ-1-255"
-                ],
-                "profiles": "B"
-        }
-];
+        { "id": "c_1", "name": "П-33 КРАФТ", "code": "5-3-902", "composition": "КТ-Н-200/КТУ-112/КТУ-112/КТУ-120/КТ-Н-200", "layers": ["КТ-Н-200", "КТУ-112", "КТУ-112", "КТУ-120", "КТ-Н-200"], "profiles": "BC / EB / CC" },
+        { "id": "c_2", "name": "П-34 КРАФТ", "code": "5-4-907", "composition": "КТ-Н-200/КТ-1-112/КТУ-150/КТУ-170/КТ-Н-200", "layers": ["КТ-Н-200", "КТ-1-112", "КТУ-150", "КТУ-170", "КТ-Н-200"], "profiles": "EB" },
+        { "id": "c_3", "name": "П-34 КРАФТ", "code": "5-4-908", "composition": "КТ-Н-200/КТУ-112/КТУ-130/КТУ-150/КТ-Н-200", "layers": ["КТ-Н-200", "КТУ-112", "КТУ-130", "КТУ-150", "КТ-Н-200"], "profiles": "EB / BC" },
+        { "id": "c_4", "name": "П-34 КРАФТ/ВП", "code": "5-4-909", "composition": "КТН-П-200/КТ-1-112/КТУ-150/КТУ-170/КТН-П-200", "layers": ["КТН-П-200", "КТ-1-112", "КТУ-150", "КТУ-170", "КТН-П-200"], "profiles": "EB" },
+        { "id": "c_5", "name": "П-36 КРАФТ", "code": "5-6-909", "composition": "NPF-К-400/КТУ-150/КТ-1-230/КТУ-170/КТ-Н-420", "layers": ["NPF-К-400", "КТУ-150", "КТ-1-230", "КТУ-170", "КТ-Н-420"], "profiles": "CC" },
+        { "id": "c_6", "name": "П-36 КРАФТ", "code": "5-6-910", "composition": "КТ-Н-420/КТУ-150/КТ-1-230/КТУ-150/КТ-Н-420", "layers": ["КТ-Н-420", "КТУ-150", "КТ-1-230", "КТУ-150", "КТ-Н-420"], "profiles": "CC" },
+        { "id": "c_7", "name": "ПК-31 БІЛИЙ", "code": "5-1-203", "composition": "TLW-130/Б-1-90/Б-1-90/Б-1-100/КТУ-120", "layers": ["TLW-130", "Б-1-90", "Б-1-90", "Б-1-100", "КТУ-120"], "profiles": "BC / EB" },
+        { "id": "c_8", "name": "ПК-31 БУРИЙ", "code": "5-1-002", "composition": "КТУ-112/Б-1-100/КТУ-112/Б-1-100/КТУ-112", "layers": ["КТУ-112", "Б-1-100", "КТУ-112", "Б-1-100", "КТУ-112"], "profiles": "BC / EB" },
+        { "id": "c_9", "name": "ПК-31 БУРИЙ", "code": "5-1-004", "composition": "КТУ-112/Б-0-НК-80/Б-1-100/Б-1-90/КТУ-112", "layers": ["КТУ-112", "Б-0-НК-80", "Б-1-100", "Б-1-90", "КТУ-112"], "profiles": "BC / EB" },
+        { "id": "c_10", "name": "ПК-32 БІЛИЙ", "code": "5-2-207", "composition": "TLW-150/Б-1-90/Б-1-100/КТУ-112/КТУ-120", "layers": ["TLW-150", "Б-1-90", "Б-1-100", "КТУ-112", "КТУ-120"], "profiles": "BC / EB" },
+        { "id": "c_11", "name": "ПК-32 БУРИЙ", "code": "5-2-009", "composition": "КТУ-130/КТУ-112/Б-1-90/КТУ-112/КТУ-120", "layers": ["КТУ-130", "КТУ-112", "Б-1-90", "КТУ-112", "КТУ-120"], "profiles": "BC" },
+        { "id": "c_12", "name": "ПК-32 БУРИЙ", "code": "5-2-010", "composition": "КТУ-130/Б-1-90/Б-1-90/Б-1-100/КТУ-150", "layers": ["КТУ-130", "Б-1-90", "Б-1-90", "Б-1-100", "КТУ-150"], "profiles": "BC / EB" },
+        { "id": "c_13", "name": "ПК-32 БУРИЙ (ЕСТ>7.5)", "code": "5-2-003", "composition": "КТУ-150/Б-1-100/КТУ-112/КТУ-130/КТУ-190", "layers": ["КТУ-150", "Б-1-100", "КТУ-112", "КТУ-130", "КТУ-190"], "profiles": "BC / EB" },
+        { "id": "c_14", "name": "ПК-32 КРАФТ/ФАРБ", "code": "5-2-403", "composition": "КТ-Н-140/Б-1-90/Б-1-100/КТУ-112/КТ-ВП-130", "layers": ["КТ-Н-140", "Б-1-90", "Б-1-100", "КТУ-112", "КТ-ВП-130"], "profiles": "BC / EB" },
+        { "id": "c_15", "name": "ПК-32 КРЕЙД", "code": "5-2-304", "composition": "F-LUX-180/Б-1-100/Б-1-90/Б-1-100/КТУ-130", "layers": ["F-LUX-180", "Б-1-100", "Б-1-90", "Б-1-100", "КТУ-130"], "profiles": "EB / BC" },
+        { "id": "c_16", "name": "ПК-33 БІЛИЙ", "code": "5-3-205", "composition": "TLW-190/КТУ-112/КТУ-120/КТУ-120/КТУ-190", "layers": ["TLW-190", "КТУ-112", "КТУ-120", "КТУ-120", "КТУ-190"], "profiles": "BC / EB" },
+        { "id": "c_17", "name": "ПК-33 БУРИЙ", "code": "5-3-003", "composition": "КТУ-170/КТУ-112/КТУ-120/КТУ-130/КТУ-170", "layers": ["КТУ-170", "КТУ-112", "КТУ-120", "КТУ-130", "КТУ-170"], "profiles": "BC / EB" },
+        { "id": "c_18", "name": "ПК-33 КРАФТ", "code": "5-3-403", "composition": "КТ-Н-200/КТУ-112/КТУ-120/КТУ-120/КТ-ВП-170", "layers": ["КТ-Н-200", "КТУ-112", "КТУ-120", "КТУ-120", "КТ-ВП-170"], "profiles": "BC / EB" },
+        { "id": "c_19", "name": "ПК-33 КРЕЙДОВАНИЙ", "code": "5-3-303", "composition": "F-LUX-180/КТУ-112/КТУ-120/КТУ-130/КТУ-190", "layers": ["F-LUX-180", "КТУ-112", "КТУ-120", "КТУ-130", "КТУ-190"], "profiles": "BC / EB" },
+        { "id": "c_20", "name": "ПК-33 ФАРБОВАНИЙ", "code": "5-3-103", "composition": "КТ-ВП-170/КТУ-112/КТУ-112/КТУ-120/КТ-ВП-170", "layers": ["КТ-ВП-170", "КТУ-112", "КТУ-112", "КТУ-120", "КТ-ВП-170"], "profiles": "BC / EB" },
+        { "id": "c_21", "name": "ПК-34 БІЛИЙ", "code": "5-4-205", "composition": "TLW-190/КТУ-120/КТУ-170/КТУ-150/КТ-1-230", "layers": ["TLW-190", "КТУ-120", "КТУ-170", "КТУ-150", "КТ-1-230"], "profiles": "BC / EB" },
+        { "id": "c_22", "name": "ПК-34 БІЛИЙ (крафт низ)", "code": "5-4-204", "composition": "TLW-190/КТУ-120/КТУ-130/КТУ-130/КТ-Н-200", "layers": ["TLW-190", "КТУ-120", "КТУ-130", "КТУ-130", "КТ-Н-200"], "profiles": "BC / EB" },
+        { "id": "c_23", "name": "ПК-34 БУРИЙ", "code": "5-4-006", "composition": "КТУ-190/КТУ-112/КТУ-150/КТУ-150/КТ-1-255", "layers": ["КТУ-190", "КТУ-112", "КТУ-150", "КТУ-150", "КТ-1-255"], "profiles": "EB / BC" },
+        { "id": "c_24", "name": "ПК-34 КРАФТ", "code": "5-4-005", "composition": "КТУ-170/КТУ-130/КТУ-170/КТУ-150/КТУ-190", "layers": ["КТУ-170", "КТУ-130", "КТУ-170", "КТУ-150", "КТУ-190"], "profiles": "BC / EB" },
+        { "id": "c_25", "name": "ПК-34 КРАФТ", "code": "5-4-405", "composition": "КТ-Н-200/КТУ-112/КТУ-130/КТУ-150/КТ-1-255", "layers": ["КТ-Н-200", "КТУ-112", "КТУ-130", "КТУ-150", "КТ-1-255"], "profiles": "BC / EB" },
+        { "id": "c_26", "name": "ПК-34 КРАФТ/ВП", "code": "5-4-404", "composition": "КТ-Н-200/КТУ-112/КТУ-130/КТУ-150/КТ-ВП-190", "layers": ["КТ-Н-200", "КТУ-112", "КТУ-130", "КТУ-150", "КТ-ВП-190"], "profiles": "BC / EB" },
+        { "id": "c_27", "name": "ПК-34 КРЕЙД", "code": "5-4-305", "composition": "F-LUX-180/КТУ-112/КТУ-170/КТУ-150/КТ-ВП-190", "layers": ["F-LUX-180", "КТУ-112", "КТУ-170", "КТУ-150", "КТ-ВП-190"], "profiles": "BC / EB" },
+        { "id": "c_28", "name": "ПК-34 КРЕЙДОВАНИЙ", "code": "5-4-306", "composition": "F-LUX-180/КТУ-112/КТУ-170/КТУ-150/КТ-1-255", "layers": ["F-LUX-180", "КТУ-112", "КТУ-170", "КТУ-150", "КТ-1-255"], "profiles": "BC / EB" },
+        { "id": "c_29", "name": "ПК-34 КРЕЙДОВАНИЙ", "code": "5-4-307", "composition": "F-LUX-180/КТУ-120/КТУ-170/КТУ-150/КТ-Н-200", "layers": ["F-LUX-180", "КТУ-120", "КТУ-170", "КТУ-150", "КТ-Н-200"], "profiles": "BC / EB" },
+        { "id": "c_30", "name": "ПК-35 БІЛИЙ", "code": "5-5-202", "composition": "TLW-190/КТУ-130/КТ-1-255/КТУ-190/КТ-1-255", "layers": ["TLW-190", "КТУ-130", "КТ-1-255", "КТУ-190", "КТ-1-255"], "profiles": "BC / EB" },
+        { "id": "c_31", "name": "ПК-35 КРАФТ", "code": "5-5-409", "composition": "КТ-Н-200/КТУ-112/КТУ-190/КТУ-150/КТ-1-255", "layers": ["КТ-Н-200", "КТУ-112", "КТУ-190", "КТУ-150", "КТ-1-255"], "profiles": "BC / EB" },
+        { "id": "c_32", "name": "ПК-35 КРАФТ (ОКТАБІН)", "code": "5-5-408", "composition": "NPF-К-400/КТУ-130/КТУ-120/КТУ-130/КТУ-190", "layers": ["NPF-К-400", "КТУ-130", "КТУ-120", "КТУ-130", "КТУ-190"], "profiles": "BC / CC" },
+        { "id": "c_33", "name": "ПК-35 КРАФТ/ВП", "code": "5-5-405", "composition": "КТН-П-200/КТУ-120/КТ-1-255/КТУ-170/КТН-П-200", "layers": ["КТН-П-200", "КТУ-120", "КТ-1-255", "КТУ-170", "КТН-П-200"], "profiles": "EB" },
+        { "id": "c_34", "name": "ПК-35 КРЕЙД/КРАФТ (НИЗ)", "code": "5-5-303", "composition": "F-LUX-180/КТУ-120/КТ-1-230/КТУ-170/КТ-Н-200", "layers": ["F-LUX-180", "КТУ-120", "КТ-1-230", "КТУ-170", "КТ-Н-200"], "profiles": "EB" },
+        { "id": "c_35", "name": "Т-21 КРАФТ", "code": "3-1-903", "composition": "КТ-Н-140/Б-1-90/КТУ-120", "layers": ["КТ-Н-140", "Б-1-90", "КТУ-120"], "profiles": "E / B" },
+        { "id": "c_36", "name": "Т-22 КРАФТ", "code": "3-2-906", "composition": "КТ-Н-140/Б-0-НК-80/КТ-Н-200", "layers": ["КТ-Н-140", "Б-0-НК-80", "КТ-Н-200"], "profiles": "B / E" },
+        { "id": "c_37", "name": "Т-22 КРАФТ", "code": "3-2-908", "composition": "КТ-Н-140/Б-1-90/КТ-Н-140", "layers": ["КТ-Н-140", "Б-1-90", "КТ-Н-140"], "profiles": "E / B" },
+        { "id": "c_38", "name": "Т-23 КРАФТ", "code": "3-3-901", "composition": "КТ-Н-200/КТУ-112/КТ-Н-200", "layers": ["КТ-Н-200", "КТУ-112", "КТ-Н-200"], "profiles": "E / B" },
+        { "id": "c_39", "name": "Т-26 КРАФТ", "code": "3-6-904", "composition": "КТ-Н-200/КТУ-170/КТ-Н-200", "layers": ["КТ-Н-200", "КТУ-170", "КТ-Н-200"], "profiles": "C / B" },
+        { "id": "c_40", "name": "ТК-20 БУРИЙ", "code": "3-0-001", "composition": "Б-1-90/Б-1-90/Б-1-90", "layers": ["Б-1-90", "Б-1-90", "Б-1-90"], "profiles": "E / B / C" },
+        { "id": "c_41", "name": "ТК-20 БУРИЙ", "code": "3-0-002", "composition": "Б-0-НК-80/Б-0-НК-80/Б-0-НК-80", "layers": ["Б-0-НК-80", "Б-0-НК-80", "Б-0-НК-80"], "profiles": "E / C / B" },
+        { "id": "c_42", "name": "ТК-21 БІЛИЙ", "code": "3-1-201", "composition": "TLW-130/Б-1-90/Б-1-100", "layers": ["TLW-130", "Б-1-90", "Б-1-100"], "profiles": "E / B" },
+        { "id": "c_43", "name": "ТК-21 БУРИЙ", "code": "3-1-002", "composition": "КТУ-112/Б-0-НК-80/Б-1-100", "layers": ["КТУ-112", "Б-0-НК-80", "Б-1-100"], "profiles": "E" },
+        { "id": "c_44", "name": "ТК-21 БУРИЙ", "code": "3-1-003", "composition": "Б-1-100/Б-1-90/Б-1-100", "layers": ["Б-1-100", "Б-1-90", "Б-1-100"], "profiles": "C / B" },
+        { "id": "c_45", "name": "ТК-21 ФАРБ", "code": "3-1-102", "composition": "КТ-ВП-130/Б-0-НК-80/Б-1-100", "layers": ["КТ-ВП-130", "Б-0-НК-80", "Б-1-100"], "profiles": "E" },
+        { "id": "c_46", "name": "ТК-22 БІЛИЙ", "code": "3-2-205", "composition": "TLW-130/Б-1-90/КТУ-112", "layers": ["TLW-130", "Б-1-90", "КТУ-112"], "profiles": "E / C / B" },
+        { "id": "c_47", "name": "ТК-22 БУРИЙ", "code": "3-2-008", "composition": "КТУ-120/Б-1-90/КТУ-120", "layers": ["КТУ-120", "Б-1-90", "КТУ-120"], "profiles": "E" },
+        { "id": "c_48", "name": "ТК-22 БУРИЙ", "code": "3-2-010", "composition": "КТУ-112/Б-1-100/КТУ-112", "layers": ["КТУ-112", "Б-1-100", "КТУ-112"], "profiles": "B" },
+        { "id": "c_49", "name": "ТК-22 БУРИЙ", "code": "3-2-012", "composition": "Б-1-100/КТУ-112/КТУ-112", "layers": ["Б-1-100", "КТУ-112", "КТУ-112"], "profiles": "C" },
+        { "id": "c_50", "name": "ТК-22 БУРИЙ/(ВП низ)", "code": "3-2-006", "composition": "КТУ-120/Б-1-100/КТ-ВП-130", "layers": ["КТУ-120", "Б-1-100", "КТ-ВП-130"], "profiles": "E / B" },
+        { "id": "c_51", "name": "ТК-22 ФАРБ", "code": "3-2-106", "composition": "КТ-ВП-130/Б-1-100/КТУ-120", "layers": ["КТ-ВП-130", "Б-1-100", "КТУ-120"], "profiles": "E / C / B" },
+        { "id": "c_52", "name": "ТК-23 БІЛИЙ", "code": "3-3-206", "composition": "TLW-130/КТУ-112/КТУ-130", "layers": ["TLW-130", "КТУ-112", "КТУ-130"], "profiles": "E / B / C" },
+        { "id": "c_53", "name": "ТК-23 БІЛО/БІЛИЙ", "code": "3-3-601", "composition": "TLW-130/КТУ-112/TLW-130", "layers": ["TLW-130", "КТУ-112", "TLW-130"], "profiles": "E / B / C" },
+        { "id": "c_54", "name": "ТК-23 БУРИЙ", "code": "3-3-009", "composition": "КТУ-130/Б-1-100/КТУ-120", "layers": ["КТУ-130", "Б-1-100", "КТУ-120"], "profiles": "E" },
+        { "id": "c_55", "name": "ТК-23 БУРИЙ", "code": "3-3-010", "composition": "КТУ-120/КТУ-112/КТУ-130", "layers": ["КТУ-120", "КТУ-112", "КТУ-130"], "profiles": "C / B" },
+        { "id": "c_56", "name": "ТК-23 КРАФТ/ФАРБ", "code": "3-3-403", "composition": "КТ-Н-140/КТУ-112/КТ-ВП-130", "layers": ["КТ-Н-140", "КТУ-112", "КТ-ВП-130"], "profiles": "E / C / B" },
+        { "id": "c_57", "name": "ТК-23 КРЕЙД", "code": "3-3-309", "composition": "F-LUX-180/Б-1-100/КТУ-120", "layers": ["F-LUX-180", "Б-1-100", "КТУ-120"], "profiles": "E / B" },
+        { "id": "c_58", "name": "ТК-23 КРЕЙД", "code": "3-3-310", "composition": "MM-X-140/КТУ-112/КТУ-120", "layers": ["MM-X-140", "КТУ-112", "КТУ-120"], "profiles": "E / B" },
+        { "id": "c_59", "name": "ТК-23 КРЕЙД/БІЛИЙ", "code": "3-3-308", "composition": "F-LUX-180/Б-1-90/TLW-130", "layers": ["F-LUX-180", "Б-1-90", "TLW-130"], "profiles": "E" },
+        { "id": "c_60", "name": "ТК-23 КРЕЙД/КРЕЙД", "code": "3-3-311", "composition": "F-LUX-180/Б-1-90/F-LUX-180", "layers": ["F-LUX-180", "Б-1-90", "F-LUX-180"], "profiles": "E" },
+        { "id": "c_61", "name": "ТК-23 ФАРБ", "code": "3-3-108", "composition": "КТ-ВП-130/КТУ-112/КТУ-130", "layers": ["КТ-ВП-130", "КТУ-112", "КТУ-130"], "profiles": "C / B" },
+        { "id": "c_62", "name": "ТК-23 ФАРБ", "code": "3-3-109", "composition": "КТ-ВП-130/Б-1-100/КТУ-150", "layers": ["КТ-ВП-130", "Б-1-100", "КТУ-150"], "profiles": "E" },
+        { "id": "c_63", "name": "ТК-23 ФАРБОВАНИЙ (ВП/ВП)", "code": "3-3-105", "composition": "КТ-ВП-130/КТУ-112/КТ-ВП-130", "layers": ["КТ-ВП-130", "КТУ-112", "КТ-ВП-130"], "profiles": "B" },
+        { "id": "c_64", "name": "ТК-23 ФАРБОВАНИЙ (ВП/ВП)", "code": "3-3-111", "composition": "КТ-ВП-130/Б-1-100/КТ-ВП-130", "layers": ["КТ-ВП-130", "Б-1-100", "КТ-ВП-130"], "profiles": "E" },
+        { "id": "c_65", "name": "ТК-24 БІЛИЙ", "code": "3-4-209", "composition": "TLW-150/КТУ-112/КТУ-150", "layers": ["TLW-150", "КТУ-112", "КТУ-150"], "profiles": "C / B / E" },
+        { "id": "c_66", "name": "ТК-24 БІЛИЙ  (ВП)", "code": "3-4-210", "composition": "TLW-190/КТ-ВП-130/КТ-ВП-170", "layers": ["TLW-190", "КТ-ВП-130", "КТ-ВП-170"], "profiles": "B / C / E" },
+        { "id": "c_67", "name": "ТК-24 БІЛО/БІЛИЙ", "code": "3-4-603", "composition": "TLW-190/КТУ-120/TLW-130", "layers": ["TLW-190", "КТУ-120", "TLW-130"], "profiles": "C / B" },
+        { "id": "c_68", "name": "ТК-24 БІЛО/БІЛИЙ", "code": "3-4-604", "composition": "TLW-150/КТУ-120/TLW-150", "layers": ["TLW-150", "КТУ-120", "TLW-150"], "profiles": "E" },
+        { "id": "c_69", "name": "ТК-24 БУРИЙ", "code": "3-4-010", "composition": "КТУ-150/КТУ-112/КТУ-150", "layers": ["КТУ-150", "КТУ-112", "КТУ-150"], "profiles": "E / B / C" },
+        { "id": "c_70", "name": "ТК-24 БУРИЙ", "code": "3-4-011", "composition": "КТУ-130/КТУ-130/КТУ-130", "layers": ["КТУ-130", "КТУ-130", "КТУ-130"], "profiles": "C / B" },
+        { "id": "c_71", "name": "ТК-24 КРАФТ", "code": "3-4-404", "composition": "КТ-Н-140/КТУ-120/КТ-Н-140", "layers": ["КТ-Н-140", "КТУ-120", "КТ-Н-140"], "profiles": "E / C / B" },
+        { "id": "c_72", "name": "ТК-24 КРАФТ", "code": "3-4-405", "composition": "КТ-Н-140/КТУ-120/КТУ-170", "layers": ["КТ-Н-140", "КТУ-120", "КТУ-170"], "profiles": "C / B / E" },
+        { "id": "c_73", "name": "ТК-24 КРАФТ/БІЛИЙ", "code": "3-4-406", "composition": "КТ-Н-140/Б-1-100/TLW-190", "layers": ["КТ-Н-140", "Б-1-100", "TLW-190"], "profiles": "E / B" },
+        { "id": "c_74", "name": "ТК-24 КРЕЙД", "code": "3-4-310", "composition": "F-LUX-180/КТУ-120/КТУ-130", "layers": ["F-LUX-180", "КТУ-120", "КТУ-130"], "profiles": "B" },
+        { "id": "c_75", "name": "ТК-24 КРЕЙД", "code": "3-4-312", "composition": "F-LUX-180/КТУ-112/КТУ-150", "layers": ["F-LUX-180", "КТУ-112", "КТУ-150"], "profiles": "E" },
+        { "id": "c_76", "name": "ТК-24 КРЕЙД (ВП)", "code": "3-4-305", "composition": "F-LUX-180/КТ-ВП-130/КТ-ВП-170", "layers": ["F-LUX-180", "КТ-ВП-130", "КТ-ВП-170"], "profiles": "E / B" },
+        { "id": "c_77", "name": "ТК-24 КРЕЙД/БІЛИЙ", "code": "3-4-311", "composition": "F-LUX-180/КТУ-120/TLW-150", "layers": ["F-LUX-180", "КТУ-120", "TLW-150"], "profiles": "E / B" },
+        { "id": "c_78", "name": "ТК-24 ФАРБ", "code": "3-4-110", "composition": "КТ-ВП-130/КТУ-120/КТУ-150", "layers": ["КТ-ВП-130", "КТУ-120", "КТУ-150"], "profiles": "C / B" },
+        { "id": "c_79", "name": "ТК-24 ФАРБОВАНИЙ", "code": "3-4-108", "composition": "КТ-ВП-130/КТУ-112/КТУ-170", "layers": ["КТ-ВП-130", "КТУ-112", "КТУ-170"], "profiles": "E" },
+        { "id": "c_80", "name": "ТК-24 ФАРБОВАНИЙ (ВП/ВП)", "code": "3-4-111", "composition": "КТ-ВП-130/КТУ-120/КТ-ВП-170", "layers": ["КТ-ВП-130", "КТУ-120", "КТ-ВП-170"], "profiles": "E" },
+        { "id": "c_81", "name": "ТК-25 БІЛИЙ", "code": "3-5-209", "composition": "TLW-190/КТУ-112/КТУ-190", "layers": ["TLW-190", "КТУ-112", "КТУ-190"], "profiles": "C / B / E" },
+        { "id": "c_82", "name": "ТК-25 БІЛИЙ", "code": "3-5-211", "composition": "TLW-190/КТУ-120/КТУ-170", "layers": ["TLW-190", "КТУ-120", "КТУ-170"], "profiles": "C / B" },
+        { "id": "c_83", "name": "ТК-25 БІЛИЙ (ВП)", "code": "3-5-210", "composition": "TLW-190/КТ-ВП-170/КТ-ВП-170", "layers": ["TLW-190", "КТ-ВП-170", "КТ-ВП-170"], "profiles": "E / B / C" },
+        { "id": "c_84", "name": "ТК-25 БІЛО/БІЛИЙ", "code": "3-5-602", "composition": "TLW-190/КТУ-120/TLW-190", "layers": ["TLW-190", "КТУ-120", "TLW-190"], "profiles": "E / C / B" },
+        { "id": "c_85", "name": "ТК-25 БУРИЙ", "code": "3-5-010", "composition": "КТУ-170/КТУ-120/КТУ-170", "layers": ["КТУ-170", "КТУ-120", "КТУ-170"], "profiles": "C / E / B" },
+        { "id": "c_86", "name": "ТК-25 бурий ВП/ВП", "code": "3-5-103", "composition": "КТ-ВП-170/КТУ-130/КТ-ВП-190", "layers": ["КТ-ВП-170", "КТУ-130", "КТ-ВП-190"], "profiles": "E / B / C" },
+        { "id": "c_87", "name": "ТК-25 КРАФТ / ВП", "code": "3-5-404", "composition": "КТ-Н-140/КТ-ВП-130/КТ-ВП-190", "layers": ["КТ-Н-140", "КТ-ВП-130", "КТ-ВП-190"], "profiles": "B / C" },
+        { "id": "c_88", "name": "ТК-25 КРЕЙД/БІЛИЙ", "code": "3-5-309", "composition": "F-LUX-180/КТУ-112/TLW-190", "layers": ["F-LUX-180", "КТУ-112", "TLW-190"], "profiles": "E" },
+        { "id": "c_89", "name": "ТК-25 КРЕЙД/БІЛИЙ", "code": "3-5-311", "composition": "F-LUX-180/КТУ-130/TLW-190", "layers": ["F-LUX-180", "КТУ-130", "TLW-190"], "profiles": "B" },
+        { "id": "c_90", "name": "ТК-25 КРЕЙД/КРАФТ", "code": "3-5-306", "composition": "F-LUX-180/КТУ-120/КТ-Н-200", "layers": ["F-LUX-180", "КТУ-120", "КТ-Н-200"], "profiles": "E / B" },
+        { "id": "c_91", "name": "ТК-25 КРЕЙДОВАНИЙ", "code": "3-5-310", "composition": "F-LUX-180/КТУ-120/КТУ-190", "layers": ["F-LUX-180", "КТУ-120", "КТУ-190"], "profiles": "E / B" },
+        { "id": "c_92", "name": "ТК-25 ФАРБОВАНИЙ", "code": "3-5-104", "composition": "КТ-ВП-190/КТУ-130/КТУ-190", "layers": ["КТ-ВП-190", "КТУ-130", "КТУ-190"], "profiles": "E / B / C" },
+        { "id": "c_93", "name": "ТК-26 БІЛИЙ", "code": "3-6-203", "composition": "TLW-190/КТУ-120/КТ-1-230", "layers": ["TLW-190", "КТУ-120", "КТ-1-230"], "profiles": "E / B / C" },
+        { "id": "c_94", "name": "ТК-26 Біло-Білий", "code": "3-6-600", "composition": "TLW-190/КТУ-130/TLW-190", "layers": ["TLW-190", "КТУ-130", "TLW-190"], "profiles": "B" },
+        { "id": "c_95", "name": "ТК-26 БУРИЙ", "code": "3-6-006", "composition": "КТ-1-230/КТУ-120/КТУ-190", "layers": ["КТ-1-230", "КТУ-120", "КТУ-190"], "profiles": "E" },
+        { "id": "c_96", "name": "ТК-26 БУРИЙ", "code": "3-6-007", "composition": "КТ-1-230/КТУ-130/КТУ-190", "layers": ["КТ-1-230", "КТУ-130", "КТУ-190"], "profiles": "B" },
+        { "id": "c_97", "name": "ТК-26 БУРИЙ", "code": "3-6-008", "composition": "КТ-1-230/КТУ-150/КТУ-190", "layers": ["КТ-1-230", "КТУ-150", "КТУ-190"], "profiles": "C" },
+        { "id": "c_98", "name": "ТК-26 БУРИЙ (ВП флют)", "code": "3-6-004", "composition": "КТ-1-230/КТ-ВП-130/КТУ-190", "layers": ["КТ-1-230", "КТ-ВП-130", "КТУ-190"], "profiles": "C / B" },
+        { "id": "c_99", "name": "ТК-26 БУРИЙ (ВП)", "code": "3-6-103", "composition": "КТ-ВП-190/КТ-ВП-170/КТ-ВП-190", "layers": ["КТ-ВП-190", "КТ-ВП-170", "КТ-ВП-190"], "profiles": "B / C" },
+        { "id": "c_100", "name": "ТК-26 БУРО/КРЕЙД", "code": "3-6-802", "composition": "КТ-1-255/КТУ-150/F-LUX-180", "layers": ["КТ-1-255", "КТУ-150", "F-LUX-180"], "profiles": "B / C" },
+        { "id": "c_101", "name": "ТК-26 КРАФТ", "code": "3-6-404", "composition": "КТ-Н-200/КТУ-120/КТ-Н-200", "layers": ["КТ-Н-200", "КТУ-120", "КТ-Н-200"], "profiles": "E / C / B" },
+        { "id": "c_102", "name": "ТК-26 КРАФТ", "code": "3-6-405", "composition": "КТ-Н-200/КТУ-130/КТУ-190", "layers": ["КТ-Н-200", "КТУ-130", "КТУ-190"], "profiles": "B / C" },
+        { "id": "c_103", "name": "ТК-26 КРЕЙД", "code": "3-6-305", "composition": "F-LUX-180/КТУ-150/КТУ-190", "layers": ["F-LUX-180", "КТУ-150", "КТУ-190"], "profiles": "B" },
+        { "id": "c_104", "name": "ТК-26 крейд/білий", "code": "3-6-308", "composition": "F-LUX-180/КТУ-150/TLW-190", "layers": ["F-LUX-180", "КТУ-150", "TLW-190"], "profiles": "B" },
+        { "id": "c_105", "name": "ТК-26 КРЕЙДОВАНИЙ", "code": "3-6-309", "composition": "F-LUX-180/КТУ-120/КТ-1-255", "layers": ["F-LUX-180", "КТУ-120", "КТ-1-255"], "profiles": "E" },
+        { "id": "c_106", "name": "ТК-27 БІЛИЙ", "code": "3-7-204", "composition": "TLW-190/КТУ-150/КТ-1-230", "layers": ["TLW-190", "КТУ-150", "КТ-1-230"], "profiles": "C / B" },
+        { "id": "c_107", "name": "ТК-27 БІЛИЙ", "code": "3-7-205", "composition": "TLW-190/КТУ-130/КТ-1-255", "layers": ["TLW-190", "КТУ-130", "КТ-1-255"], "profiles": "E" },
+        { "id": "c_108", "name": "ТК-27 БУРИЙ", "code": "3-7-006", "composition": "КТ-1-230/КТУ-130/КТ-1-230", "layers": ["КТ-1-230", "КТУ-130", "КТ-1-230"], "profiles": "B / C" },
+        { "id": "c_109", "name": "ТК-27 БУРИЙ", "code": "3-7-008", "composition": "КТ-1-230/КТУ-150/КТ-1-230", "layers": ["КТ-1-230", "КТУ-150", "КТ-1-230"], "profiles": "C" },
+        { "id": "c_110", "name": "ТК-27 КРЕЙД", "code": "3-7-304", "composition": "F-LUX-180/КТУ-150/КТ-1-255", "layers": ["F-LUX-180", "КТУ-150", "КТ-1-255"], "profiles": "B" }
+    ];
     let compositions = [];
 
     function saveCompositions() {
@@ -2407,6 +1207,90 @@
     function getCompLayers(c) {
         if (Array.isArray(c.layers) && c.layers.length) return c.layers.slice();
         return String(c.composition || "").split("/").map(s => s.trim()).filter(Boolean);
+    }
+
+    function parseCompProfiles(c) {
+        const raw = String(c.profiles || "").trim();
+        if (!raw) return ["NONE"];
+        const tokens = raw.split(/[\/,;|]+/).map(s => s.trim().toUpperCase()).filter(Boolean);
+        return tokens.length ? tokens : ["NONE"];
+    }
+
+    function getAvailableProfiles() {
+        const set = new Set();
+        let hasNone = false;
+        compositions.forEach(c => {
+            parseCompProfiles(c).forEach(tok => {
+                if (tok === "NONE") hasNone = true;
+                else set.add(tok);
+            });
+        });
+        const list = Array.from(set).sort(naturalCompare);
+        if (hasNone) list.push("NONE");
+        return list;
+    }
+
+    function renderProfileFilters() {
+        const box = document.getElementById("compProfileFilters");
+        if (!box) return;
+        const profs = getAvailableProfiles();
+        if (selectedProfileFilter !== "ALL" && profs.indexOf(selectedProfileFilter) === -1) {
+            selectedProfileFilter = "ALL";
+        }
+        box.innerHTML = "";
+
+        const allBtn = document.createElement("button");
+        allBtn.type = "button";
+        allBtn.className = "chip-btn" + (selectedProfileFilter === "ALL" ? " active" : "");
+        allBtn.dataset.profileFilter = "ALL";
+        allBtn.textContent = "Усі (" + compositions.length + ")";
+        box.appendChild(allBtn);
+
+        profs.forEach(prof => {
+            const count = compositions.filter(c => parseCompProfiles(c).indexOf(prof) !== -1).length;
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "chip-btn" + (selectedProfileFilter === prof ? " active" : "");
+            btn.dataset.profileFilter = prof;
+            btn.textContent = (prof === "NONE" ? "Без профілю" : prof) + " (" + count + ")";
+            box.appendChild(btn);
+        });
+    }
+
+    function syncCompSortButtons() {
+        const map = {
+            code_asc: "compSortCodeAsc",
+            code_desc: "compSortCodeDesc",
+            default: "compSortDefault"
+        };
+        Object.keys(map).forEach(mode => {
+            const btn = document.getElementById(map[mode]);
+            if (!btn) return;
+            btn.className = "btn comp-sort-btn " + (compSortMode === mode ? "btn-blue" : "btn-light");
+        });
+    }
+
+    function setCompSortMode(mode) {
+        compSortMode = ["code_asc", "code_desc", "default"].indexOf(mode) !== -1 ? mode : "code_asc";
+        writeStore("gofro_comp_sort_v1", compSortMode);
+        syncCompSortButtons();
+        renderCompositions();
+    }
+
+    function getSortedCompositions(list) {
+        const arr = list.slice();
+        if (compSortMode === "code_asc") {
+            arr.sort((a, b) => {
+                const c = naturalCompare(a.code, b.code);
+                return c !== 0 ? c : naturalCompare(a.name, b.name);
+            });
+        } else if (compSortMode === "code_desc") {
+            arr.sort((a, b) => {
+                const c = naturalCompare(b.code, a.code);
+                return c !== 0 ? c : naturalCompare(a.name, b.name);
+            });
+        }
+        return arr;
     }
 
     function ensurePaperExistsInDb(paperName) {
@@ -2428,6 +1312,7 @@
     }
 
     function fillPresetSelects() {
+        const sortedForSelect = getSortedCompositions(compositions);
         ["orig_preset", "repl_preset"].forEach(id => {
             const sel = document.getElementById(id);
             if (!sel) return;
@@ -2437,11 +1322,11 @@
             opt0.value = "";
             opt0.textContent = "— Ручний вибір шарів —";
             sel.appendChild(opt0);
-            compositions.forEach(c => {
+            sortedForSelect.forEach(c => {
                 const o = document.createElement("option");
                 o.value = c.id;
                 const prof = c.profiles ? " [" + c.profiles + "]" : "";
-                o.textContent = c.code;
+                o.textContent = c.code + " — " + c.name + prof;
                 sel.appendChild(o);
             });
             if (prev && Array.from(sel.options).some(o => o.value === prev)) sel.value = prev;
@@ -2550,11 +1435,17 @@
     }
 
     function renderCompositions() {
+        renderProfileFilters();
         const q = ((document.getElementById("compSearchInput") && document.getElementById("compSearchInput").value) || "").trim().toLowerCase();
         const box = document.getElementById("compListContainer");
         if (!box) return;
         box.innerHTML = "";
+
         const filtered = compositions.filter(c => {
+            if (selectedProfileFilter !== "ALL") {
+                const profs = parseCompProfiles(c);
+                if (profs.indexOf(selectedProfileFilter) === -1) return false;
+            }
             if (!q) return true;
             const compStr = getCompLayers(c).join("/").toLowerCase();
             return String(c.name || "").toLowerCase().includes(q)
@@ -2562,10 +1453,12 @@
                 || compStr.includes(q)
                 || String(c.profiles || "").toLowerCase().includes(q);
         });
-        const badge = document.getElementById("compsCountBadge");
-        if (badge) badge.textContent = filtered.length + " з " + compositions.length;
 
-        filtered.forEach(c => {
+        const list = getSortedCompositions(filtered);
+        const badge = document.getElementById("compsCountBadge");
+        if (badge) badge.textContent = list.length + " з " + compositions.length;
+
+        list.forEach(c => {
             const compStr = getCompLayers(c).join("/");
             const profText = c.profiles ? ("Профілі: <strong>" + c.profiles + "</strong>") : "Профілі: —";
             const row = document.createElement("div");
@@ -2594,6 +1487,20 @@
     document.addEventListener("click", function (e) {
         const tabBtn = e.target.closest(".nav-tab");
         if (tabBtn) { switchTab(tabBtn.dataset.tab); return; }
+
+        const profChip = e.target.closest("[data-profile-filter]");
+        if (profChip) {
+            selectedProfileFilter = profChip.dataset.profileFilter || "ALL";
+            renderCompositions();
+            return;
+        }
+
+        const compSortBtn = e.target.closest(".comp-sort-btn");
+        if (compSortBtn) {
+            setCompSortMode(compSortBtn.dataset.compSort);
+            toast("Сортування: " + compSortBtn.textContent.trim());
+            return;
+        }
 
         const useCompBtn = e.target.closest("[data-use-comp]");
         if (useCompBtn) {
@@ -2635,6 +1542,12 @@
         else if (act === "to-bct-repl") { pullEct("repl"); switchTab("bct"); }
         else if (act === "pull-orig") { pullEct("orig"); }
         else if (act === "pull-repl") { pullEct("repl"); }
+        else if (act === "clear-stiff") {
+            document.getElementById("bctDx").value = "";
+            document.getElementById("bctDy").value = "";
+            calcBct();
+            toast("Жорсткість задається автоматично з P та ECT");
+        }
         else if (act === "clear5-orig") { document.getElementById("orig_F2").value = ""; document.getElementById("orig_L3").value = ""; recalc(); }
         else if (act === "clear5-repl") { document.getElementById("repl_F2").value = ""; document.getElementById("repl_L3").value = ""; recalc(); }
         else if (act === "copy-orig") {
@@ -2666,6 +1579,7 @@
             }
         } else if (act === "reset-comps") {
             compositions = JSON.parse(JSON.stringify(DEFAULT_COMPOSITIONS));
+            selectedProfileFilter = "ALL";
             saveCompositions(); fillPresetSelects(); renderCompositions();
             toast("Список композицій відновлено (110)");
         } else if (act === "export-csv") {
@@ -2762,7 +1676,6 @@
         }
     });
 
-
     document.getElementById("compForm").addEventListener("submit", function (e) {
         e.preventDefault();
         const id = document.getElementById("editCompId").value;
@@ -2847,6 +1760,11 @@
     else if (savedSort === "desc") sortMode = "name_desc";
     else if (VALID_SORTS.indexOf(savedSort) !== -1) sortMode = savedSort;
 
+    const savedCompSort = readStore("gofro_comp_sort_v1");
+    if (["code_asc", "code_desc", "default"].indexOf(savedCompSort) !== -1) {
+        compSortMode = savedCompSort;
+    }
+
     document.querySelectorAll(".sort-btn").forEach(function (btn) {
         btn.addEventListener("click", function (ev) {
             ev.preventDefault();
@@ -2863,6 +1781,7 @@
     } catch (e) { compositions = JSON.parse(JSON.stringify(DEFAULT_COMPOSITIONS)); }
 
     syncSortButtons();
+    syncCompSortButtons();
     syncParamsInputs();
     fillSelects();
     fillPresetSelects();
